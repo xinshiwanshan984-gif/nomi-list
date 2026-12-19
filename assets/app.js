@@ -1,0 +1,1326 @@
+"use strict";
+/* ============================================================
+   NOMI LIST - 外部公開版フロントエンド
+   - config.js に Supabase URL / anon key があれば本番モード
+   - 空なら localStorage + サンプルデータのデモモード
+   ============================================================ */
+
+const CONFIG = window.NOMI_CONFIG || {};
+const IS_LIVE = Boolean(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) &&
+  !new URLSearchParams(location.search).has("demo");
+
+/* ---------- Icons (Material Symbols style SVG paths) ---------- */
+const ICON_PATHS = {
+  home: "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
+  list: "M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z",
+  event: "M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14v11zM7 10h5v5H7z",
+  add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  search: "M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z",
+  store: "M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z",
+  place: "M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z",
+  yen: "M11.8 10.9 2 3.5V2h3l7 5.6L19 2h3v1.5l-9.8 7.4V14H17v2h-4.8v6h-2.4v-6H5v-2h4.8z",
+  tag: "M21.41 11.58l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z",
+  edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+  delete: "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  arrowBack: "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+  check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+  checkCircle: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z",
+  howToVote: "M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+  share: "M18 16.08a2.93 2.93 0 0 0-1.96.77L8.91 12.7a3.27 3.27 0 0 0 0-1.39l7.12-4.11A3 3 0 1 0 15 5c0 .24.04.48.1.69l-7.05 4.04a3 3 0 1 0 0 4.54l7.12 4.16c-.05.21-.08.43-.08.66a2.92 2.92 0 1 0 2.92-2.92z",
+  contentCopy: "M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z",
+  openInNew: "M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
+  schedule: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z",
+  group: "M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-.4-7.98A6 6 0 0 1 9 7a6 6 0 0 1-1.4 3.98c.13.01.26.02.4.02zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm-10.4.41C6.4 13.13 8.24 13 10 13c.35 0 .71.01 1.08.03A7.9 7.9 0 0 0 8 17v3H2v-3c0-1.8 2.03-3.03 3.6-3.59z",
+  person: "M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z",
+  darkMode: "M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81 1.05-3.41 2.54-4.4C13.42 3.04 12.72 3 12 3z",
+  lightMode: "M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7 1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91 1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z",
+  emojiEvents: "M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1a5 5 0 0 0 5 5 5.98 5.98 0 0 0 3 1.9V17H8v2h8v-2h-3v-2.1a5.98 5.98 0 0 0 3-1.9 5 5 0 0 0 5-5V7a2 2 0 0 0-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z",
+  restaurant: "M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97L6.5 22h3l-.25-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8h3V2c-2.76 0-5.5 2.24-5.5 4z",
+  link: "M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z",
+  autoFix: "M7.5 5.6 10 2 7.5 5.6zM17.3 7.2l2.7-1.9-1.6 3.2-1.1-1.3zM19.8 11.6l3.2-.5-2.5 2.1-.7-1.6zM4.6 7.2 3.5 8.5 1.9 5.3l2.7 1.9zM2.2 11.6l-.7 1.6L-.9 11.1l3.1.5zM12 8a7 7 0 0 0-7 7c0 1.9.8 3.7 2 5V19a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1c1.2-1.3 2-3.1 2-5a7 7 0 0 0-7-7z",
+  info: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
+  logout: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5z",
+  close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  celebration: "M12 2l1.8 3.6L18 7l-3 3 .7 4.2L12 12.3l-3.7 1.9L9 10 6 7l4.2-1.4L12 2zM5 15a7 7 0 0 0 7 7 7 7 0 0 0 7-7h-3a4 4 0 0 1-8 0H5z"
+};
+function icon(name, cls) {
+  return `<svg class="icon ${cls || ""}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICON_PATHS[name] || ICON_PATHS.info}"/></svg>`;
+}
+
+/* ---------- Utils ---------- */
+const $ = (sel, el) => (el || document).querySelector(sel);
+const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function uid() {
+  return (crypto.randomUUID ? crypto.randomUUID() :
+    "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
+}
+function randomToken() {
+  const a = new Uint8Array(18); crypto.getRandomValues(a);
+  return Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+}
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso.length === 10 ? iso + "T00:00:00" : iso);
+  if (isNaN(d)) return iso;
+  const w = ["日", "月", "火", "水", "木", "金", "土"][d.getDay()];
+  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${w}）`;
+}
+function fmtDateTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return `${fmtDate(iso.slice(0, 10))} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+function toLocalInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const STATUS = {
+  draft: { label: "作成中", cls: "" },
+  voting: { label: "投票受付中", cls: "voting" },
+  closed: { label: "投票終了", cls: "closed" },
+  decided: { label: "店舗決定", cls: "decided" },
+  reserved: { label: "予約済み", cls: "reserved" },
+  finished: { label: "終了", cls: "finished" }
+};
+function effectiveStatus(ev) {
+  if (ev.status === "voting" && ev.deadline && new Date(ev.deadline) < new Date()) return "closed";
+  return ev.status;
+}
+function statusChip(ev) {
+  const s = STATUS[effectiveStatus(ev)] || STATUS.draft;
+  return `<span class="chip status ${s.cls}">${s.label}</span>`;
+}
+const BUDGETS = ["〜2,000円", "2,000〜3,000円", "3,000〜4,000円", "4,000〜5,000円", "5,000〜7,000円", "7,000円〜"];
+const GENRES = ["居酒屋", "焼き鳥", "海鮮", "焼肉", "イタリアン", "中華", "和食", "バー", "その他"];
+const SOURCE_TYPES = [
+  { key: "tabelog", label: "食べログ" },
+  { key: "google_maps", label: "Googleマップ" },
+  { key: "hotpepper", label: "ホットペッパー" },
+  { key: "official", label: "公式サイト" },
+  { key: "reservation", label: "予約ページ" },
+  { key: "other", label: "その他リンク" }
+];
+function sourceLabel(key) {
+  const s = SOURCE_TYPES.find(t => t.key === key);
+  return s ? s.label : "リンク";
+}
+function detectSourceType(url) {
+  try {
+    const h = new URL(url).hostname;
+    if (h.includes("tabelog")) return "tabelog";
+    if (h.includes("google") || h.includes("goo.gl") || h.includes("maps.app")) return "google_maps";
+    if (h.includes("hotpepper")) return "hotpepper";
+  } catch (e) { /* ignore */ }
+  return "official";
+}
+function hueFrom(str) {
+  let h = 0; for (const c of String(str || "店")) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return h;
+}
+function thumbHtml(shop) {
+  if (shop.image_url) return `<img src="${esc(shop.image_url)}" alt="" loading="lazy" onerror="this.outerHTML=window.__thumbFallback(this.dataset.name)" data-name="${esc(shop.shop_name)}">`;
+  return thumbFallback(shop.shop_name);
+}
+function thumbFallback(name) {
+  const h = hueFrom(name);
+  return `<div class="thumb-fallback" style="background:linear-gradient(135deg,hsl(${h},45%,42%),hsl(${(h + 50) % 360},50%,30%))"><span class="initial">${esc((name || "店").slice(0, 1))}</span></div>`;
+}
+window.__thumbFallback = name => thumbFallback(name);
+function tagsHtml(tags) {
+  if (!tags || !tags.length) return "";
+  return `<div class="chips">${tags.map(t => `<span class="chip tag">${esc(t)}</span>`).join("")}</div>`;
+}
+function parseTags(str) {
+  return String(str || "").split(/[,、\s]+/).map(s => s.trim()).filter(Boolean).slice(0, 12);
+}
+let snackbarTimer = null;
+function snack(msg) {
+  const el = $("#snackbar");
+  el.textContent = msg; el.classList.add("show"); el.setAttribute("aria-hidden", "false");
+  clearTimeout(snackbarTimer);
+  snackbarTimer = setTimeout(() => { el.classList.remove("show"); el.setAttribute("aria-hidden", "true"); }, 3200);
+}
+function confirmDialog(title, body, okLabel) {
+  return new Promise(resolve => {
+    const root = $("#dialog-root");
+    root.innerHTML = `<div class="dialog-scrim"><div class="dialog" role="alertdialog" aria-modal="true">
+      <h3>${esc(title)}</h3><p>${esc(body)}</p>
+      <div class="actions">
+        <button class="btn text" id="dlg-cancel">キャンセル</button>
+        <button class="btn filled" id="dlg-ok">${esc(okLabel || "OK")}</button>
+      </div></div></div>`;
+    const close = v => { root.innerHTML = ""; resolve(v); };
+    $("#dlg-cancel").onclick = () => close(false);
+    $("#dlg-ok").onclick = () => close(true);
+    $(".dialog-scrim").onclick = e => { if (e.target.classList.contains("dialog-scrim")) close(false); };
+  });
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove(); return ok;
+  }
+}
+function publicUrl(token) {
+  return location.origin + location.pathname + "?event=" + encodeURIComponent(token);
+}
+function lineShareUrl(text) {
+  return "https://line.me/R/share?text=" + encodeURIComponent(text);
+}
+
+/* ============================================================
+   データ層（デモ / Supabase 共通インターフェース）
+   ============================================================ */
+const DemoDB = (() => {
+  const KEY = "nomi-list-demo-v1";
+  function seed() {
+    const now = new Date().toISOString();
+    const shops = [
+      { shop_name: "炭火焼鳥 とり源（サンプル）", budget: "3,000〜4,000円", area: "新宿", address: "東京都新宿区（サンプル住所）", genre: "焼き鳥",
+        recommendation_short: "串が大きくて満足感あり。日本酒も豊富", recommendation_detail: "カウンター席が落ち着く。4〜6人の飲み会にちょうどいい広さ。予約は電話が確実。",
+        tags: ["個室あり", "日本酒", "駅近"], image_url: "", sources: [{ source_type: "tabelog", source_url: "https://tabelog.com/", is_reservation_url: false }] },
+      { shop_name: "海鮮酒場 うおや（サンプル）", budget: "4,000〜5,000円", area: "池袋", address: "東京都豊島区（サンプル住所）", genre: "海鮮",
+        recommendation_short: "刺身盛り合わせのコスパがすごい", recommendation_detail: "旬の魚が安くてうまい。日本酒の飲み比べセットあり。大人数なら座敷が使える。",
+        tags: ["刺身", "座敷", "コスパ"], image_url: "", sources: [{ source_type: "hotpepper", source_url: "https://www.hotpepper.jp/", is_reservation_url: true }] },
+      { shop_name: "イタリアンバル ヴィーノ（サンプル）", budget: "4,000〜5,000円", area: "渋谷", address: "東京都渋谷区（サンプル住所）", genre: "イタリアン",
+        recommendation_short: "ワイン飲み放題付きコースがお得", recommendation_detail: "おしゃれだけど堅苦しくない。女子会や合コンにも使いやすい雰囲気。",
+        tags: ["ワイン", "おしゃれ", "飲み放題"], image_url: "", sources: [] },
+      { shop_name: "大衆酒場 まる福（サンプル）", budget: "2,000〜3,000円", area: "新橋", address: "東京都港区（サンプル住所）", genre: "居酒屋",
+        recommendation_short: "安くて早くてうまい、サラリーマンの味方", recommendation_detail: "ホッピーが進む。サクッと飲みたい日に最適。混むので19時前入店がおすすめ。",
+        tags: ["安い", "ホッピー", "サク飲み"], image_url: "", sources: [] },
+      { shop_name: "焼肉 牛蔵（サンプル）", budget: "5,000〜7,000円", area: "吉祥寺", address: "東京都武蔵野市（サンプル住所）", genre: "焼肉",
+        recommendation_short: "タン塩が絶品。特別な日に", recommendation_detail: "予約必須の人気店。ライスと一緒にがっつりいきたい人向け。",
+        tags: ["焼肉", "予約必須", "ご褒美"], image_url: "", sources: [{ source_type: "google_maps", source_url: "https://maps.google.com/", is_reservation_url: false }] },
+      { shop_name: "中華酒場 龍門（サンプル）", budget: "3,000〜4,000円", area: "横浜", address: "神奈川県横浜市（サンプル住所）", genre: "中華",
+        recommendation_short: "餃子と紹興酒の組み合わせが最高", recommendation_detail: "円卓があるので8人くらいでもOK。辛いもの好きにもおすすめ。",
+        tags: ["餃子", "円卓", "大人数OK"], image_url: "", sources: [] }
+    ].map(s => Object.assign({ id: uid(), is_sample: true, created_at: now, updated_at: now }, s));
+    const evId = uid();
+    const cand = shops.slice(0, 3).map(s => snapshotOf(s, evId));
+    const participants = ["たろう", "はなこ", "じろう"].map(n => ({ id: uid(), event_id: evId, nickname: n, participant_token: "sample-" + n, created_at: now }));
+    const votes = [
+      { id: uid(), event_id: evId, participant_id: participants[0].id, event_shop_id: cand[0].id, created_at: now, updated_at: now },
+      { id: uid(), event_id: evId, participant_id: participants[1].id, event_shop_id: cand[1].id, created_at: now, updated_at: now },
+      { id: uid(), event_id: evId, participant_id: participants[2].id, event_shop_id: cand[0].id, created_at: now, updated_at: now }
+    ];
+    const d = new Date(); d.setDate(d.getDate() + 7);
+    const events = [{
+      id: evId, event_name: "来週の飲み会（サンプル）", event_date: d.toISOString().slice(0, 10),
+      deadline: null, message: "みんな投票してね！金曜までに決めたいです", status: "voting",
+      share_token: "sample-event-token", decided_event_shop_id: null, is_sample: true, created_at: now
+    }];
+    return { shops, events, event_shops: cand, participants, votes };
+  }
+  function snapshotOf(shop, eventId) {
+    return {
+      id: uid(), event_id: eventId, shop_id: shop.id,
+      shop_name: shop.shop_name, image_url: shop.image_url || "", budget: shop.budget || "",
+      address: shop.address || "", area: shop.area || "", genre: shop.genre || "",
+      recommendation_short: shop.recommendation_short || "",
+      recommendation_detail: shop.recommendation_detail || "",
+      tags: (shop.tags || []).slice(), sources: JSON.parse(JSON.stringify(shop.sources || []))
+    };
+  }
+  let db = null;
+  function load() {
+    if (db) return db;
+    try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
+    if (!db || !db.shops) { db = seed(); save(); }
+    return db;
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+  function decorateEvent(ev) {
+    const d = load();
+    const cands = d.event_shops.filter(c => c.event_id === ev.id).map(c => {
+      const vs = d.votes.filter(v => v.event_shop_id === c.id);
+      return Object.assign({}, c, {
+        vote_count: vs.length,
+        voters: vs.map(v => {
+          const p = d.participants.find(x => x.id === v.participant_id);
+          return p ? p.nickname : "（不明）";
+        })
+      });
+    });
+    return Object.assign({}, ev, {
+      candidates: cands,
+      participants_count: d.participants.filter(p => p.event_id === ev.id).length,
+      vote_count: d.votes.filter(v => v.event_id === ev.id).length
+    });
+  }
+  return {
+    mode: "demo",
+    async init() { load(); return { user: { id: "demo-user", name: "デモ幹事", email: "", avatar: "" } }; },
+    async signIn() { snack("デモモードではログイン不要です"); },
+    async signOut() { snack("デモモードです。config.js を設定すると本番モードになります"); },
+    async listShops() { return load().shops.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+    async getShop(id) { return load().shops.find(s => s.id === id) || null; },
+    async saveShop(shop) {
+      const d = load(); const now = new Date().toISOString();
+      if (shop.id) {
+        const i = d.shops.findIndex(s => s.id === shop.id);
+        if (i >= 0) d.shops[i] = Object.assign({}, d.shops[i], shop, { updated_at: now });
+        save(); return d.shops[i];
+      }
+      const rec = Object.assign({}, shop, { id: uid(), is_sample: false, created_at: now, updated_at: now });
+      d.shops.unshift(rec); save(); return rec;
+    },
+    async deleteShop(id) {
+      const d = load(); d.shops = d.shops.filter(s => s.id !== id); save();
+    },
+    async listEvents() {
+      return load().events.slice()
+        .sort((a, b) => b.created_at.localeCompare(a.created_at)).map(decorateEvent);
+    },
+    async getEvent(id) {
+      const ev = load().events.find(e => e.id === id);
+      return ev ? decorateEvent(ev) : null;
+    },
+    async createEvent(data, shopIds) {
+      const d = load();
+      const ev = Object.assign({
+        id: uid(), status: "voting", share_token: randomToken(),
+        decided_event_shop_id: null, is_sample: false, created_at: new Date().toISOString()
+      }, data);
+      d.events.unshift(ev);
+      shopIds.forEach(sid => {
+        const shop = d.shops.find(s => s.id === sid);
+        if (shop) d.event_shops.push(snapshotOf(shop, ev.id));
+      });
+      save(); return decorateEvent(ev);
+    },
+    async updateEvent(id, patch) {
+      const d = load();
+      const ev = d.events.find(e => e.id === id);
+      if (ev) Object.assign(ev, patch);
+      save(); return ev ? decorateEvent(ev) : null;
+    },
+    async deleteEvent(id) {
+      const d = load();
+      d.events = d.events.filter(e => e.id !== id);
+      d.event_shops = d.event_shops.filter(c => c.event_id !== id);
+      d.participants = d.participants.filter(p => p.event_id !== id);
+      d.votes = d.votes.filter(v => v.event_id !== id);
+      save();
+    },
+    async getPublicEvent(token, participantToken) {
+      const d = load();
+      const ev = d.events.find(e => e.share_token === token);
+      if (!ev) return null;
+      const out = decorateEvent(ev);
+      const me = d.participants.find(p => p.event_id === ev.id && p.participant_token === participantToken);
+      out.my_nickname = me ? me.nickname : "";
+      const myVote = me ? d.votes.find(v => v.participant_id === me.id) : null;
+      out.my_vote_event_shop_id = myVote ? myVote.event_shop_id : null;
+      return out;
+    },
+    async castVote(token, nickname, participantToken, eventShopId) {
+      const d = load();
+      const ev = d.events.find(e => e.share_token === token);
+      if (!ev) throw new Error("飲み会が見つかりません");
+      if (effectiveStatus(ev) !== "voting") throw new Error("投票は終了しています");
+      if (!d.event_shops.some(c => c.id === eventShopId && c.event_id === ev.id))
+        throw new Error("候補店舗が見つかりません");
+      let p = d.participants.find(x => x.event_id === ev.id && x.participant_token === participantToken);
+      const now = new Date().toISOString();
+      if (!p) {
+        p = { id: uid(), event_id: ev.id, nickname, participant_token: participantToken, created_at: now };
+        d.participants.push(p);
+      } else { p.nickname = nickname; }
+      const v = d.votes.find(x => x.participant_id === p.id && x.event_id === ev.id);
+      if (v) { v.event_shop_id = eventShopId; v.updated_at = now; }
+      else d.votes.push({ id: uid(), event_id: ev.id, participant_id: p.id, event_shop_id: eventShopId, created_at: now, updated_at: now });
+      save();
+      return this.getPublicEvent(token, participantToken);
+    },
+    async resetDemo() { localStorage.removeItem(KEY); db = null; load(); }
+  };
+})();
+
+const SupabaseDB = (() => {
+  let sb = null;
+  function loadSdk() {
+    return new Promise((resolve, reject) => {
+      if (window.supabase) return resolve();
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+      s.onload = resolve; s.onerror = () => reject(new Error("Supabase SDKの読み込みに失敗しました"));
+      document.head.appendChild(s);
+    });
+  }
+  function mapShop(r) {
+    return {
+      id: r.id, shop_name: r.shop_name, image_url: r.image_url || "", budget: r.budget || "",
+      address: r.address || "", area: r.area || "", genre: r.genre || "",
+      recommendation_short: r.recommendation_short || "",
+      recommendation_detail: r.recommendation_detail || "",
+      tags: r.tags || [], is_sample: false, created_at: r.created_at,
+      sources: (r.shop_sources || []).map(s => ({
+        source_type: s.source_type, source_url: s.source_url, is_reservation_url: s.is_reservation_url
+      }))
+    };
+  }
+  function mapCandidate(r, votes, participants) {
+    const vs = votes.filter(v => v.event_shop_id === r.id);
+    return {
+      id: r.id, event_id: r.event_id, shop_id: r.shop_id,
+      shop_name: r.shop_name_snapshot, image_url: r.image_url_snapshot || "",
+      budget: r.budget_snapshot || "", address: r.address_snapshot || "",
+      area: r.area_snapshot || "", genre: r.genre_snapshot || "",
+      recommendation_short: r.recommendation_snapshot || "",
+      recommendation_detail: r.recommendation_detail_snapshot || "",
+      tags: r.tags_snapshot || [], sources: r.sources_snapshot || [],
+      vote_count: vs.length,
+      voters: vs.map(v => {
+        const p = participants.find(x => x.id === v.participant_id);
+        return p ? p.nickname : "（不明）";
+      })
+    };
+  }
+  function mapEvent(r, votes, participants) {
+    votes = votes || []; participants = participants || [];
+    return {
+      id: r.id, event_name: r.event_name, event_date: r.event_date, deadline: r.deadline,
+      message: r.message || "", status: r.status, share_token: r.share_token,
+      decided_event_shop_id: r.decided_event_shop_id, created_at: r.created_at, is_sample: false,
+      candidates: (r.event_shops || []).map(c => mapCandidate(c, votes, participants)),
+      participants_count: participants.filter(p => p.event_id === r.id).length,
+      vote_count: votes.filter(v => v.event_id === r.id).length
+    };
+  }
+  async function fetchVotesParticipants(eventIds) {
+    if (!eventIds.length) return { votes: [], participants: [] };
+    const [v, p] = await Promise.all([
+      sb.from("votes").select("*").in("event_id", eventIds),
+      sb.from("participants").select("*").in("event_id", eventIds)
+    ]);
+    if (v.error) throw v.error;
+    if (p.error) throw p.error;
+    return { votes: v.data || [], participants: p.data || [] };
+  }
+  return {
+    mode: "live",
+    async init() {
+      await loadSdk();
+      sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+      const { data } = await sb.auth.getSession();
+      const u = data.session ? data.session.user : null;
+      return { user: u ? {
+        id: u.id,
+        name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email,
+        email: u.email,
+        avatar: (u.user_metadata && u.user_metadata.avatar_url) || ""
+      } : null };
+    },
+    async signIn() {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: location.origin + location.pathname }
+      });
+      if (error) throw error;
+    },
+    async signOut() { await sb.auth.signOut(); location.hash = "#/"; location.reload(); },
+    async listShops() {
+      const { data, error } = await sb.from("shops")
+        .select("*, shop_sources(*)").order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data || []).map(mapShop);
+    },
+    async getShop(id) {
+      const { data, error } = await sb.from("shops")
+        .select("*, shop_sources(*)").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data ? mapShop(data) : null;
+    },
+    async saveShop(shop) {
+      const { data: auth } = await sb.auth.getUser();
+      const row = {
+        user_id: auth.user.id, shop_name: shop.shop_name, image_url: shop.image_url || null,
+        budget: shop.budget || null, address: shop.address || null, area: shop.area || null,
+        genre: shop.genre || null, recommendation_short: shop.recommendation_short || null,
+        recommendation_detail: shop.recommendation_detail || null, tags: shop.tags || []
+      };
+      let id = shop.id;
+      if (id) {
+        const { error } = await sb.from("shops").update(row).eq("id", id);
+        if (error) throw error;
+        await sb.from("shop_sources").delete().eq("shop_id", id);
+      } else {
+        const { data, error } = await sb.from("shops").insert(row).select("id").single();
+        if (error) throw error;
+        id = data.id;
+      }
+      const sources = (shop.sources || []).filter(s => s.source_url).map(s => ({
+        shop_id: id, source_type: s.source_type, source_url: s.source_url,
+        is_reservation_url: Boolean(s.is_reservation_url)
+      }));
+      if (sources.length) {
+        const { error } = await sb.from("shop_sources").insert(sources);
+        if (error) throw error;
+      }
+      return this.getShop(id);
+    },
+    async deleteShop(id) {
+      const { error } = await sb.from("shops").delete().eq("id", id);
+      if (error) throw error;
+    },
+    async listEvents() {
+      const { data, error } = await sb.from("events")
+        .select("*, event_shops(*)").order("created_at", { ascending: false });
+      if (error) throw error;
+      const rows = data || [];
+      const { votes, participants } = await fetchVotesParticipants(rows.map(r => r.id));
+      return rows.map(r => mapEvent(r, votes, participants));
+    },
+    async getEvent(id) {
+      const { data, error } = await sb.from("events")
+        .select("*, event_shops(*)").eq("id", id).maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      const { votes, participants } = await fetchVotesParticipants([id]);
+      return mapEvent(data, votes, participants);
+    },
+    async createEvent(data, shopIds) {
+      const { data: auth } = await sb.auth.getUser();
+      const { data: ev, error } = await sb.from("events").insert({
+        user_id: auth.user.id, event_name: data.event_name,
+        event_date: data.event_date || null, deadline: data.deadline || null,
+        message: data.message || null, status: "voting", share_token: randomToken()
+      }).select("*").single();
+      if (error) throw error;
+      const { data: shops, error: e2 } = await sb.from("shops")
+        .select("*, shop_sources(*)").in("id", shopIds);
+      if (e2) throw e2;
+      const snaps = (shops || []).map(s => {
+        const m = mapShop(s);
+        return {
+          event_id: ev.id, shop_id: s.id, shop_name_snapshot: m.shop_name,
+          image_url_snapshot: m.image_url || null, budget_snapshot: m.budget || null,
+          address_snapshot: m.address || null, area_snapshot: m.area || null,
+          genre_snapshot: m.genre || null,
+          recommendation_snapshot: m.recommendation_short || null,
+          recommendation_detail_snapshot: m.recommendation_detail || null,
+          tags_snapshot: m.tags || [], sources_snapshot: m.sources || []
+        };
+      });
+      if (snaps.length) {
+        const { error: e3 } = await sb.from("event_shops").insert(snaps);
+        if (e3) throw e3;
+      }
+      return this.getEvent(ev.id);
+    },
+    async updateEvent(id, patch) {
+      const { error } = await sb.from("events").update(patch).eq("id", id);
+      if (error) throw error;
+      return this.getEvent(id);
+    },
+    async deleteEvent(id) {
+      const { error } = await sb.from("events").delete().eq("id", id);
+      if (error) throw error;
+    },
+    async getPublicEvent(token, participantToken) {
+      const { data, error } = await sb.rpc("get_public_event", {
+        p_share_token: token, p_participant_token: participantToken || null
+      });
+      if (error) throw error;
+      return data || null;
+    },
+    async castVote(token, nickname, participantToken, eventShopId) {
+      const { data, error } = await sb.rpc("cast_vote", {
+        p_share_token: token, p_nickname: nickname,
+        p_participant_token: participantToken, p_event_shop_id: eventShopId
+      });
+      if (error) throw new Error(error.message || "投票に失敗しました");
+      return data;
+    }
+  };
+})();
+
+const DB = IS_LIVE ? SupabaseDB : DemoDB;
+
+/* ============================================================
+   UI
+   ============================================================ */
+const state = {
+  user: null,
+  shops: [],
+  events: [],
+  draft: null,          // 飲み会作成ウィザード
+  shopFilter: { q: "", genre: "", area: "", budget: "", tag: "" },
+  pickFilter: { q: "", genre: "", area: "", budget: "", tag: "" }
+};
+
+function applyTheme() {
+  const saved = localStorage.getItem("nomi-theme");
+  const dark = saved ? saved === "dark" :
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("nomi-theme", next);
+  applyTheme(); render();
+}
+
+function shell(activeTab, content, opts) {
+  opts = opts || {};
+  const isPublic = Boolean(opts.public);
+  const dark = document.documentElement.dataset.theme === "dark";
+  const banner = isPublic ? "" : (IS_LIVE
+    ? `<div class="mode-banner live">${icon("checkCircle", "sm")}<span>本番モード（Supabase接続中）</span></div>`
+    : `<div class="mode-banner">${icon("info", "sm")}<span>デモモード：サンプルデータで動作中です。config.js にSupabaseを設定すると本番モードになります。</span></div>`);
+  const userArea = state.user ? `
+    <button class="icon-btn" id="btn-signout" title="${IS_LIVE ? "ログアウト" : "デモモード"}" aria-label="アカウント">
+      <span class="avatar">${state.user.avatar ? `<img src="${esc(state.user.avatar)}" alt="">` : esc((state.user.name || "?").slice(0, 1))}</span>
+    </button>` : "";
+  const nav = isPublic ? "" : `
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <a href="#/" class="${activeTab === "home" ? "active" : ""}"><span class="nav-icon">${icon("home")}</span>HOME</a>
+      <a href="#/shops" class="${activeTab === "shops" ? "active" : ""}"><span class="nav-icon">${icon("store")}</span>MY LIST</a>
+      <a href="#/events" class="${activeTab === "events" ? "active" : ""}"><span class="nav-icon">${icon("event")}</span>飲みリスト</a>
+    </nav>`;
+  $("#app").innerHTML = `
+    <header class="topbar">
+      <a class="logo" href="${isPublic ? location.pathname : "#/"}"><img src="assets/icon.svg" alt="">NOMI LIST</a>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="btn-theme" aria-label="テーマ切替">${icon(dark ? "lightMode" : "darkMode")}</button>
+      ${isPublic ? "" : userArea}
+    </header>
+    ${banner}
+    <main class="${isPublic ? "no-nav" : ""}">${content}</main>
+    ${opts.fab || ""}
+    ${nav}`;
+  $("#btn-theme").onclick = toggleTheme;
+  const so = $("#btn-signout");
+  if (so) so.onclick = async () => {
+    if (!IS_LIVE) { snack("デモモードです（ログイン不要）"); return; }
+    if (await confirmDialog("ログアウトしますか？", "MY LISTや飲み会の管理には再ログインが必要です。", "ログアウト")) {
+      await DB.signOut();
+    }
+  };
+  window.scrollTo(0, 0);
+}
+
+function shopCard(shop, opts) {
+  opts = opts || {};
+  const inner = `
+    <div class="thumb">${thumbHtml(shop)}</div>
+    <div class="card-body">
+      <div class="row"><h3>${esc(shop.shop_name)}</h3>${shop.is_sample ? '<span class="sample-note">サンプル</span>' : ""}</div>
+      <div class="row wrap">
+        ${shop.budget ? `<span class="budget">${esc(shop.budget)}</span>` : ""}
+        ${shop.genre ? `<span class="muted">${esc(shop.genre)}</span>` : ""}
+        ${shop.area ? `<span class="muted">${icon("place", "sm")} ${esc(shop.area)}</span>` : ""}
+      </div>
+      ${shop.recommendation_short ? `<p class="rec">${esc(shop.recommendation_short)}</p>` : ""}
+      ${tagsHtml(shop.tags)}
+    </div>`;
+  if (opts.selectable) {
+    return `<div class="card shop-card selectable ${opts.selected ? "selected" : ""}" data-select-shop="${esc(shop.id)}" role="checkbox" aria-checked="${Boolean(opts.selected)}" tabindex="0">
+      <span class="check">${icon(opts.selected ? "check" : "add")}</span>${inner}</div>`;
+  }
+  return `<a class="card shop-card" href="#/shops/${esc(shop.id)}">${inner}</a>`;
+}
+
+function candidateCard(c, opts) {
+  opts = opts || {};
+  const total = opts.total || 0;
+  const pct = total ? Math.round(c.vote_count / total * 100) : 0;
+  return `<div class="card shop-card">
+    <div class="thumb">${thumbHtml(c)}</div>
+    <div class="card-body">
+      <div class="row wrap"><h3>${esc(c.shop_name)}</h3>
+        ${opts.isWinner ? `<span class="winner-badge">${icon("emojiEvents")} 最多得票</span>` : ""}
+        ${opts.isDecided ? `<span class="winner-badge">${icon("celebration")} 決定</span>` : ""}
+      </div>
+      <div class="row wrap">
+        ${c.budget ? `<span class="budget">${esc(c.budget)}</span>` : ""}
+        ${c.genre ? `<span class="muted">${esc(c.genre)}</span>` : ""}
+        ${c.area ? `<span class="muted">${icon("place", "sm")} ${esc(c.area)}</span>` : ""}
+      </div>
+      ${c.recommendation_short ? `<p class="rec">${esc(c.recommendation_short)}</p>` : ""}
+      ${tagsHtml(c.tags)}
+      ${opts.showVotes ? `
+        <div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div>
+        <div class="row"><span class="vote-count">${c.vote_count}票</span><span class="muted">${pct}%</span>
+        ${c.voters && c.voters.length ? `<span class="muted">（${c.voters.map(esc).join("、")}）</span>` : ""}</div>` : ""}
+      ${opts.footer || ""}
+    </div>
+  </div>`;
+}
+
+function eventCard(ev) {
+  return `<a class="card event-card" href="#/events/${esc(ev.id)}">
+    <div class="row wrap"><h3>${esc(ev.event_name)}</h3>${ev.is_sample ? '<span class="sample-note">サンプル</span>' : ""}<div class="spacer"></div>${statusChip(ev)}</div>
+    <div class="meta-line">
+      ${ev.event_date ? `<span class="row">${icon("event", "sm")} ${fmtDate(ev.event_date)}</span>` : ""}
+      <span class="row">${icon("store", "sm")} 候補${ev.candidates.length}店</span>
+      <span class="row">${icon("howToVote", "sm")} ${ev.vote_count}票</span>
+      <span class="row">${icon("group", "sm")} ${ev.participants_count}人</span>
+      ${ev.deadline ? `<span class="row">${icon("schedule", "sm")} 締切 ${fmtDateTime(ev.deadline)}</span>` : ""}
+    </div>
+  </a>`;
+}
+
+function filterBar(filter, shops, idPrefix) {
+  const genres = [...new Set(shops.map(s => s.genre).filter(Boolean))];
+  const areas = [...new Set(shops.map(s => s.area).filter(Boolean))];
+  const budgets = [...new Set(shops.map(s => s.budget).filter(Boolean))];
+  const tags = [...new Set(shops.flatMap(s => s.tags || []))];
+  const chipRow = (label, key, values) => values.length ? `
+    <div class="filter-block"><p class="filter-label">${label}</p>
+      <div class="chips">
+        <button type="button" class="chip ${!filter[key] ? "selected" : ""}" data-filter="${idPrefix}:${key}:">すべて</button>
+        ${values.map(v => `<button type="button" class="chip ${filter[key] === v ? "selected" : ""}" data-filter="${idPrefix}:${key}:${esc(v)}">${filter[key] === v ? icon("check") : ""}${esc(v)}</button>`).join("")}
+      </div></div>` : "";
+  return `
+    <div class="search-bar">${icon("search")}
+      <input type="search" id="${idPrefix}-q" placeholder="店名・エリア・タグで検索" value="${esc(filter.q)}" aria-label="店舗検索">
+    </div>
+    ${chipRow("ジャンル", "genre", genres)}
+    ${chipRow("エリア", "area", areas)}
+    ${chipRow("予算", "budget", budgets)}
+    ${chipRow("タグ", "tag", tags)}`;
+}
+function applyFilter(shops, filter) {
+  const q = filter.q.trim().toLowerCase();
+  return shops.filter(s => {
+    if (filter.genre && s.genre !== filter.genre) return false;
+    if (filter.area && s.area !== filter.area) return false;
+    if (filter.budget && s.budget !== filter.budget) return false;
+    if (filter.tag && !(s.tags || []).includes(filter.tag)) return false;
+    if (q) {
+      const hay = [s.shop_name, s.area, s.genre, s.recommendation_short, (s.tags || []).join(" ")]
+        .join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function bindFilter(filter, idPrefix, rerender) {
+  const input = $("#" + idPrefix + "-q");
+  if (input) input.addEventListener("input", () => {
+    filter.q = input.value;
+    const pos = input.selectionStart;
+    rerender();
+    const again = $("#" + idPrefix + "-q");
+    if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+  });
+  $$("[data-filter]").forEach(btn => btn.onclick = () => {
+    const [prefix, key, value] = btn.dataset.filter.split(":");
+    if (prefix !== idPrefix) return;
+    filter[key] = value; rerender();
+  });
+}
+function emptyState(iconName, title, body, actionHtml) {
+  return `<div class="empty">${icon(iconName)}<h3>${esc(title)}</h3><p>${esc(body)}</p>${actionHtml || ""}</div>`;
+}
+
+/* ---------- Views: Login / Home ---------- */
+function viewLogin() {
+  shell("home", `
+    <div class="login-wrap">
+      <img class="logo-img" src="assets/icon.svg" alt="">
+      <h1 class="display">NOMI LIST</h1>
+      <p class="lead">お気に入りのお店をストックして、<br>みんなで次のお店を決める。</p>
+      <p class="muted mb">MY LISTと飲み会の管理には、幹事のGoogleログインが必要です。<br>投票する参加者はログイン不要です。</p>
+      <button class="btn filled block" id="btn-login">${icon("person")} Googleでログイン</button>
+    </div>`);
+  $("#btn-login").onclick = async () => {
+    try { await DB.signIn(); } catch (e) { snack("ログインに失敗しました: " + e.message); }
+  };
+}
+
+async function viewHome() {
+  const [shops, events] = await Promise.all([DB.listShops(), DB.listEvents()]);
+  state.shops = shops; state.events = events;
+  const voting = events.filter(e => effectiveStatus(e) === "voting");
+  const recent = events.slice(0, 3);
+  shell("home", `
+    <h1 class="display">お気に入りのお店から、<br>次の飲み会を決めよう</h1>
+    <p class="lead">MY LISTに${shops.length}店ストック中${voting.length ? ` ／ 投票受付中 ${voting.length}件` : ""}</p>
+    <button class="btn filled block" id="btn-new-event">${icon("add")} 新しい飲み会を作成</button>
+    <div class="row mt">
+      <a class="btn tonal" href="#/shops" style="flex:1">${icon("store")} MY LISTを見る</a>
+      <a class="btn outlined" href="#/shops/new" style="flex:1">${icon("add")} 店舗を追加</a>
+    </div>
+    <h2 class="title">最近の飲み会</h2>
+    ${recent.length ? `<div style="display:grid;gap:12px">${recent.map(eventCard).join("")}</div>`
+      : emptyState("event", "まだ飲み会がありません", "「新しい飲み会を作成」から候補を選んで、LINEで共有しましょう。")}
+    ${!IS_LIVE ? `<hr class="divider"><button class="btn text" id="btn-reset-demo">${icon("delete")} デモデータをリセット</button>` : ""}
+  `);
+  $("#btn-new-event").onclick = () => { state.draft = null; location.hash = "#/events/new"; };
+  const reset = $("#btn-reset-demo");
+  if (reset) reset.onclick = async () => {
+    if (await confirmDialog("デモデータをリセットしますか？", "サンプルデータに戻ります。追加した店舗や飲み会は消えます。", "リセット")) {
+      await DB.resetDemo(); snack("デモデータをリセットしました"); render();
+    }
+  };
+}
+
+/* ---------- Views: Shops ---------- */
+async function viewShops() {
+  state.shops = await DB.listShops();
+  const filtered = applyFilter(state.shops, state.shopFilter);
+  shell("shops", `
+    <h1 class="display">MY LIST</h1>
+    <p class="lead">お気に入りのお店をストックしよう（${state.shops.length}店）</p>
+    ${filterBar(state.shopFilter, state.shops, "shop")}
+    ${filtered.length ? `<div class="shop-grid">${filtered.map(s => shopCard(s)).join("")}</div>`
+      : emptyState("store", "店舗が見つかりません", state.shops.length ? "絞り込み条件を変えてみてください。" : "気になるお店を登録して、飲み会の候補にしましょう。",
+          `<a class="btn filled mt" href="#/shops/new">${icon("add")} 店舗を追加</a>`)}
+  `, { fab: `<a class="fab" href="#/shops/new">${icon("add")} 店舗追加</a>` });
+  bindFilter(state.shopFilter, "shop", viewShops);
+}
+
+function sourceLinksHtml(sources) {
+  const list = (sources || []).filter(s => s.source_url);
+  if (!list.length) return "";
+  return `<h3 class="title">外部リンク</h3><div class="link-list">
+    ${list.map(s => `<a class="link-item" href="${esc(s.source_url)}" target="_blank" rel="noopener noreferrer">
+      ${icon(s.is_reservation_url || s.source_type === "reservation" ? "event" : "link")}
+      <span>${esc(sourceLabel(s.source_type))}${s.is_reservation_url ? "（予約）" : ""}</span>
+      <span class="spacer"></span>${icon("openInNew", "sm")}</a>`).join("")}
+  </div>`;
+}
+
+async function viewShopDetail(id) {
+  const shop = await DB.getShop(id);
+  if (!shop) { shell("shops", emptyState("info", "店舗が見つかりません", "削除された可能性があります。")); return; }
+  shell("shops", `
+    <a class="back-link" href="#/shops">${icon("arrowBack")} MY LIST</a>
+    <div class="hero">${thumbHtml(shop)}</div>
+    <div class="row wrap"><h1 class="display" style="margin:0">${esc(shop.shop_name)}</h1>
+      ${shop.is_sample ? '<span class="sample-note">サンプルデータ</span>' : ""}</div>
+    <div class="meta-line" style="font-size:14px">
+      ${shop.budget ? `<span class="row">${icon("yen", "sm")} ${esc(shop.budget)}</span>` : ""}
+      ${shop.genre ? `<span class="row">${icon("restaurant", "sm")} ${esc(shop.genre)}</span>` : ""}
+      ${shop.area ? `<span class="row">${icon("place", "sm")} ${esc(shop.area)}</span>` : ""}
+    </div>
+    ${shop.address ? `<p class="muted">${esc(shop.address)}</p>` : ""}
+    ${shop.recommendation_short ? `<h3 class="title">一言おすすめ</h3><p>${esc(shop.recommendation_short)}</p>` : ""}
+    ${shop.recommendation_detail ? `<h3 class="title">おすすめポイント</h3><p>${esc(shop.recommendation_detail).replace(/\n/g, "<br>")}</p>` : ""}
+    ${shop.tags && shop.tags.length ? `<h3 class="title">タグ</h3>${tagsHtml(shop.tags)}` : ""}
+    ${sourceLinksHtml(shop.sources)}
+    <div class="action-bar">
+      <a class="btn tonal" href="#/shops/${esc(shop.id)}/edit">${icon("edit")} 編集</a>
+      <button class="btn danger" id="btn-delete-shop">${icon("delete")} 削除</button>
+    </div>
+    <p class="muted mt">※ 作成済みの飲み会の候補はスナップショット保存のため、ここで編集・削除しても影響しません。</p>
+  `);
+  $("#btn-delete-shop").onclick = async () => {
+    if (await confirmDialog("店舗を削除しますか？", `「${shop.shop_name}」をMY LISTから削除します。作成済みの飲み会候補には影響しません。`, "削除")) {
+      await DB.deleteShop(shop.id); snack("店舗を削除しました"); location.hash = "#/shops";
+    }
+  };
+}
+
+function shopFormHtml(shop) {
+  shop = shop || {};
+  const src = type => {
+    const s = (shop.sources || []).find(x => x.source_type === type);
+    return s ? s.source_url : "";
+  };
+  const opt = (v, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(v)}</option>`;
+  return `
+    <div class="card flat"><div class="card-body">
+      <h3 class="title" style="margin-top:0">URLから自動入力</h3>
+      <div class="field">
+        <label for="f-source-url">店舗ページURL（食べログ / Googleマップ / ホットペッパー / 公式サイトなど）</label>
+        <input type="url" id="f-source-url" placeholder="https://..." inputmode="url">
+        <p class="hint">取得できる範囲で店名・画像などを自動入力します。取得できない場合は手動で入力してください。</p>
+      </div>
+      <button type="button" class="btn tonal" id="btn-autofill">${icon("autoFix")} URLから情報を取得</button>
+      <p class="muted" id="autofill-status"></p>
+    </div></div>
+    <form id="shop-form" class="mt">
+      <div class="field"><label for="f-name">店名 *</label>
+        <input type="text" id="f-name" required value="${esc(shop.shop_name || "")}" placeholder="例：炭火焼鳥 とり源"></div>
+      <div class="field"><label for="f-image">画像URL</label>
+        <input type="url" id="f-image" value="${esc(shop.image_url || "")}" placeholder="https://...（空欄でもOK）"></div>
+      <div class="field-row">
+        <div class="field"><label for="f-budget">予算（1人あたり）</label>
+          <select id="f-budget"><option value="">未設定</option>${BUDGETS.map(b => opt(b, shop.budget)).join("")}</select></div>
+        <div class="field"><label for="f-genre">ジャンル</label>
+          <select id="f-genre"><option value="">未設定</option>${GENRES.map(g => opt(g, shop.genre)).join("")}</select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="f-area">エリア</label>
+          <input type="text" id="f-area" value="${esc(shop.area || "")}" placeholder="例：新宿"></div>
+        <div class="field"><label for="f-address">住所</label>
+          <input type="text" id="f-address" value="${esc(shop.address || "")}" placeholder="例：東京都新宿区..."></div>
+      </div>
+      <div class="field"><label for="f-rec-short">一言おすすめ理由</label>
+        <input type="text" id="f-rec-short" value="${esc(shop.recommendation_short || "")}" placeholder="例：串が大きくて満足感あり" maxlength="80"></div>
+      <div class="field"><label for="f-rec-detail">詳細なおすすめ理由</label>
+        <textarea id="f-rec-detail" placeholder="雰囲気、人数感、予約のコツなど">${esc(shop.recommendation_detail || "")}</textarea></div>
+      <div class="field"><label for="f-tags">タグ（カンマ区切り）</label>
+        <input type="text" id="f-tags" value="${esc((shop.tags || []).join(", "))}" placeholder="例：個室あり, 日本酒, 駅近"></div>
+      <h3 class="title">外部リンク</h3>
+      ${SOURCE_TYPES.map(t => `
+        <div class="field"><label for="f-src-${t.key}">${t.label}URL</label>
+          <input type="url" id="f-src-${t.key}" value="${esc(src(t.key))}" placeholder="https://..."></div>`).join("")}
+      <div class="action-bar">
+        <button type="button" class="btn outlined" id="btn-cancel">キャンセル</button>
+        <button type="submit" class="btn filled">${icon("check")} 保存する</button>
+      </div>
+    </form>`;
+}
+
+async function autofillFromUrl(url) {
+  // ブラウザから直接取得を試み、OpenGraph等のメタ情報だけを読む。
+  // CORSで弾かれるサイトが多いため、失敗時は手動入力へフォールバックする。
+  const res = await fetch(url, { mode: "cors", credentials: "omit" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const html = await res.text();
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const meta = prop => {
+    const el = doc.querySelector(`meta[property="${prop}"], meta[name="${prop}"]`);
+    return el ? (el.getAttribute("content") || "").trim() : "";
+  };
+  let title = meta("og:title") || (doc.title || "").trim();
+  title = title.split(/[|｜\-–—]/)[0].trim();
+  return {
+    shop_name: title,
+    image_url: meta("og:image"),
+    recommendation_short: meta("og:description").slice(0, 80)
+  };
+}
+
+async function viewShopForm(id) {
+  const shop = id ? await DB.getShop(id) : null;
+  if (id && !shop) { shell("shops", emptyState("info", "店舗が見つかりません", "")); return; }
+  shell("shops", `
+    <a class="back-link" href="${id ? "#/shops/" + esc(id) : "#/shops"}">${icon("arrowBack")} 戻る</a>
+    <h1 class="display">${id ? "店舗を編集" : "店舗を追加"}</h1>
+    ${shopFormHtml(shop)}
+  `);
+  $("#btn-cancel").onclick = () => { location.hash = id ? "#/shops/" + id : "#/shops"; };
+  $("#btn-autofill").onclick = async () => {
+    const url = $("#f-source-url").value.trim();
+    const status = $("#autofill-status");
+    if (!url) { snack("URLを入力してください"); return; }
+    const type = detectSourceType(url);
+    const linkField = $("#f-src-" + type);
+    if (linkField && !linkField.value) linkField.value = url;
+    status.textContent = "取得中...";
+    try {
+      const info = await autofillFromUrl(url);
+      if (info.shop_name && !$("#f-name").value) $("#f-name").value = info.shop_name;
+      if (info.image_url && !$("#f-image").value) $("#f-image").value = info.image_url;
+      if (info.recommendation_short && !$("#f-rec-short").value) $("#f-rec-short").value = info.recommendation_short;
+      status.textContent = info.shop_name
+        ? "取得できました。内容を確認して、足りない項目を補ってください。"
+        : "ページ情報が取得できませんでした。手動で入力してください（リンクURLは保存されます）。";
+    } catch (e) {
+      status.textContent = "このサイトはブラウザから直接取得できませんでした。手動で入力してください（リンクURLは保存されます）。";
+    }
+  };
+  $("#shop-form").onsubmit = async e => {
+    e.preventDefault();
+    const sources = SOURCE_TYPES.map(t => ({
+      source_type: t.key,
+      source_url: $("#f-src-" + t.key).value.trim(),
+      is_reservation_url: t.key === "reservation"
+    })).filter(s => s.source_url);
+    const data = {
+      id: id || undefined,
+      shop_name: $("#f-name").value.trim(),
+      image_url: $("#f-image").value.trim(),
+      budget: $("#f-budget").value,
+      genre: $("#f-genre").value,
+      area: $("#f-area").value.trim(),
+      address: $("#f-address").value.trim(),
+      recommendation_short: $("#f-rec-short").value.trim(),
+      recommendation_detail: $("#f-rec-detail").value.trim(),
+      tags: parseTags($("#f-tags").value),
+      sources
+    };
+    if (!data.shop_name) { snack("店名を入力してください"); return; }
+    try {
+      const saved = await DB.saveShop(data);
+      snack(id ? "店舗を更新しました" : "MY LISTに追加しました");
+      location.hash = "#/shops/" + saved.id;
+    } catch (err) { snack("保存に失敗しました: " + err.message); }
+  };
+}
+
+/* ---------- Views: Events ---------- */
+async function viewEvents() {
+  state.events = await DB.listEvents();
+  shell("events", `
+    <h1 class="display">飲みリスト</h1>
+    <p class="lead">作成した飲み会の管理（${state.events.length}件）</p>
+    ${state.events.length ? `<div style="display:grid;gap:12px">${state.events.map(eventCard).join("")}</div>`
+      : emptyState("event", "まだ飲み会がありません", "候補を選んで専用URLを発行し、LINEで共有しましょう。",
+          `<button class="btn filled mt" id="btn-new-event2">${icon("add")} 新しい飲み会を作成</button>`)}
+  `, { fab: `<button class="fab" id="fab-new-event">${icon("add")} 飲み会作成</button>` });
+  const go = () => { state.draft = null; location.hash = "#/events/new"; };
+  $("#fab-new-event").onclick = go;
+  const b2 = $("#btn-new-event2"); if (b2) b2.onclick = go;
+}
+
+function shareBlock(ev, opts) {
+  opts = opts || {};
+  const url = publicUrl(ev.share_token);
+  const decided = ev.candidates.find(c => c.id === ev.decided_event_shop_id);
+  const text = decided && opts.decided
+    ? `【${ev.event_name}】お店が決まりました！\n${decided.shop_name}${ev.event_date ? "\n開催日: " + fmtDate(ev.event_date) : ""}\n${url}`
+    : `【${ev.event_name}】飲み会のお店投票をお願いします！${ev.event_date ? "\n開催日: " + fmtDate(ev.event_date) : ""}${ev.deadline ? "\n投票締切: " + fmtDateTime(ev.deadline) : ""}\n候補を見て投票してね（ログイン不要）\n${url}`;
+  return `
+    <h3 class="title">${opts.decided ? "決定をLINEで共有" : "参加者に共有"}</h3>
+    <div class="share-url"><code>${esc(url)}</code>
+      <button class="btn tonal" id="btn-copy-url">${icon("contentCopy")} コピー</button></div>
+    <a class="btn line block" href="${esc(lineShareUrl(text))}" target="_blank" rel="noopener noreferrer">${icon("share")} LINEで共有</a>
+    <p class="muted mt">参加者はログイン不要で、ニックネームを入れて1人1票投票できます（投票の変更も可能）。</p>
+    <script type="application/json" id="share-text">${JSON.stringify(text).replace(/</g, "\\u003c")}<\/script>`;
+}
+function bindShare(ev) {
+  const btn = $("#btn-copy-url");
+  if (btn) btn.onclick = async () => {
+    snack(await copyText(publicUrl(ev.share_token)) ? "URLをコピーしました" : "コピーに失敗しました");
+  };
+}
+
+async function viewEventDetail(id) {
+  const ev = await DB.getEvent(id);
+  if (!ev) { shell("events", emptyState("info", "飲み会が見つかりません", "")); return; }
+  const st = effectiveStatus(ev);
+  const maxVotes = Math.max(0, ...ev.candidates.map(c => c.vote_count));
+  shell("events", `
+    <a class="back-link" href="#/events">${icon("arrowBack")} 飲みリスト</a>
+    <div class="row wrap"><h1 class="display" style="margin:0">${esc(ev.event_name)}</h1>
+      ${ev.is_sample ? '<span class="sample-note">サンプル</span>' : ""}${statusChip(ev)}</div>
+    <div class="meta-line" style="font-size:14px">
+      ${ev.event_date ? `<span class="row">${icon("event", "sm")} ${fmtDate(ev.event_date)}</span>` : ""}
+      ${ev.deadline ? `<span class="row">${icon("schedule", "sm")} 投票締切 ${fmtDateTime(ev.deadline)}</span>` : ""}
+      <span class="row">${icon("group", "sm")} 参加者 ${ev.participants_count}人</span>
+      <span class="row">${icon("howToVote", "sm")} ${ev.vote_count}票</span>
+    </div>
+    ${ev.message ? `<p>${esc(ev.message).replace(/\n/g, "<br>")}</p>` : ""}
+    ${shareBlock(ev)}
+    <h2 class="title">候補店舗（${ev.candidates.length}店）</h2>
+    <div class="shop-grid">
+      ${ev.candidates.map(c => candidateCard(c, {
+        showVotes: true, total: ev.vote_count,
+        isWinner: maxVotes > 0 && c.vote_count === maxVotes,
+        isDecided: ev.decided_event_shop_id === c.id
+      })).join("")}
+    </div>
+    <div class="action-bar">
+      <a class="btn filled" href="#/events/${esc(ev.id)}/result">${icon("howToVote")} 結果・店舗決定</a>
+      ${st === "voting" ? `<button class="btn outlined" id="btn-close-vote">投票を締め切る</button>` : ""}
+      ${st === "closed" && !ev.decided_event_shop_id ? `<button class="btn outlined" id="btn-reopen-vote">投票を再開</button>` : ""}
+    </div>
+    <hr class="divider">
+    <button class="btn text" id="btn-delete-event" style="color:var(--md-error)">${icon("delete")} この飲み会を削除</button>
+  `);
+  bindShare(ev);
+  const close = $("#btn-close-vote");
+  if (close) close.onclick = async () => {
+    await DB.updateEvent(ev.id, { status: "closed" }); snack("投票を締め切りました"); render();
+  };
+  const reopen = $("#btn-reopen-vote");
+  if (reopen) reopen.onclick = async () => {
+    await DB.updateEvent(ev.id, { status: "voting", deadline: null }); snack("投票を再開しました"); render();
+  };
+  $("#btn-delete-event").onclick = async () => {
+    if (await confirmDialog("飲み会を削除しますか？", `「${ev.event_name}」と投票データを削除します。`, "削除")) {
+      await DB.deleteEvent(ev.id); snack("飲み会を削除しました"); location.hash = "#/events";
+    }
+  };
+}
+
+async function viewResult(id) {
+  const ev = await DB.getEvent(id);
+  if (!ev) { shell("events", emptyState("info", "飲み会が見つかりません", "")); return; }
+  const sorted = ev.candidates.slice().sort((a, b) => b.vote_count - a.vote_count);
+  const maxVotes = Math.max(0, ...ev.candidates.map(c => c.vote_count));
+  const decided = ev.candidates.find(c => c.id === ev.decided_event_shop_id);
+  const reservation = decided ? (decided.sources || []).find(s => s.is_reservation_url || s.source_type === "reservation") : null;
+  shell("events", `
+    <a class="back-link" href="#/events/${esc(ev.id)}">${icon("arrowBack")} 飲み会詳細</a>
+    <div class="row wrap"><h1 class="display" style="margin:0">投票結果</h1>${statusChip(ev)}</div>
+    <p class="lead">${esc(ev.event_name)} ／ 投票者 ${ev.participants_count}人・${ev.vote_count}票</p>
+    ${decided ? `<div class="card flat mb"><div class="card-body">
+      <div class="row wrap"><span class="winner-badge">${icon("celebration")} 決定店舗</span><h3 style="margin:0">${esc(decided.shop_name)}</h3></div>
+      <div class="meta-line">${decided.budget ? `<span>${esc(decided.budget)}</span>` : ""}${decided.area ? `<span>${esc(decided.area)}</span>` : ""}</div>
+      ${sourceLinksHtml(decided.sources)}
+      <div class="action-bar">
+        ${reservation ? `<a class="btn filled" href="${esc(reservation.source_url)}" target="_blank" rel="noopener noreferrer">${icon("event")} 予約ページへ</a>` : ""}
+        ${ev.status === "decided" ? `<button class="btn tonal" id="btn-reserved">${icon("check")} 予約済みにする</button>` : ""}
+        ${ev.status !== "finished" ? `<button class="btn outlined" id="btn-finish">飲み会を終了</button>` : ""}
+      </div>
+    </div></div>
+    ${shareBlock(ev, { decided: true })}` : ""}
+    <h2 class="title">得票順</h2>
+    <div style="display:grid;gap:16px">
+      ${sorted.map(c => candidateCard(c, {
+        showVotes: true, total: ev.vote_count,
+        isWinner: maxVotes > 0 && c.vote_count === maxVotes,
+        isDecided: ev.decided_event_shop_id === c.id,
+        footer: ev.decided_event_shop_id === c.id ? "" :
+          `<button class="btn ${c.vote_count === maxVotes && maxVotes > 0 ? "filled" : "tonal"} block mt" data-decide="${esc(c.id)}">${icon("checkCircle")} この店に決定する</button>`
+      })).join("")}
+    </div>
+    <p class="muted mt">同票の場合も、幹事が最終決定できます。</p>
+  `);
+  bindShare(ev);
+  $$("[data-decide]").forEach(btn => btn.onclick = async () => {
+    const cand = ev.candidates.find(c => c.id === btn.dataset.decide);
+    if (await confirmDialog("この店に決定しますか？", `「${cand.shop_name}」に決定し、投票を終了します。`, "決定する")) {
+      await DB.updateEvent(ev.id, { status: "decided", decided_event_shop_id: cand.id });
+      snack("店舗を決定しました"); render();
+    }
+  });
+  const reserved = $("#btn-reserved");
+  if (reserved) reserved.onclick = async () => {
+    await DB.updateEvent(ev.id, { status: "reserved" }); snack("予約済みにしました"); render();
+  };
+  const finish = $("#btn-finish");
+  if (finish) finish.onclick = async () => {
+    if (await confirmDialog("飲み会を終了しますか？", "ステータスが「終了」になります。", "終了する")) {
+      await DB.updateEvent(ev.id, { status: "finished" }); snack("飲み会を終了しました"); render();
+    }
+  };
+}
+
+/* ---------- Wizard: Create event ---------- */
+function newDraft() {
+  return { step: 1, event_name: "", event_date: "", deadline: "", message: "", selected: [] };
+}
+function stepperHtml(step) {
+  const labels = ["飲み会情報", "候補選択", "確認"];
+  return `<div class="stepper">${labels.map((l, i) =>
+    `<div class="step ${step >= i + 1 ? "done" : ""}"><div class="bar"></div>${i + 1}. ${l}</div>`).join("")}</div>`;
+}
+async function viewCreateEvent() {
+  if (!state.draft) state.draft = newDraft();
+  const d = state.draft;
+  state.shops = await DB.listShops();
+
+  if (d.step === 1) {
+    shell("events", `
+      <a class="back-link" href="#/events">${icon("arrowBack")} 飲みリスト</a>
+      <h1 class="display">新しい飲み会を作成</h1>
+      ${stepperHtml(1)}
+      <form id="event-form">
+        <div class="field"><label for="e-name">飲み会名 *</label>
+          <input type="text" id="e-name" required value="${esc(d.event_name)}" placeholder="例：6月度 部署飲み会"></div>
+        <div class="field-row">
+          <div class="field"><label for="e-date">開催予定日（任意）</label>
+            <input type="date" id="e-date" value="${esc(d.event_date)}"></div>
+          <div class="field"><label for="e-deadline">投票締切（任意）</label>
+            <input type="datetime-local" id="e-deadline" value="${esc(d.deadline ? toLocalInput(d.deadline) : "")}"></div>
+        </div>
+        <div class="field"><label for="e-message">幹事からのメッセージ（任意）</label>
+          <textarea id="e-message" placeholder="例：みんな投票してね！金曜までに決めたいです">${esc(d.message)}</textarea></div>
+        <div class="action-bar"><button type="submit" class="btn filled">候補店舗を選ぶ</button></div>
+      </form>`);
+    $("#event-form").onsubmit = e => {
+      e.preventDefault();
+      d.event_name = $("#e-name").value.trim();
+      if (!d.event_name) { snack("飲み会名を入力してください"); return; }
+      d.event_date = $("#e-date").value;
+      const dl = $("#e-deadline").value;
+      d.deadline = dl ? new Date(dl).toISOString() : "";
+      d.message = $("#e-message").value.trim();
+      d.step = 2; render();
+    };
+    return;
+  }
+
+  if (d.step === 2) {
+    const filtered = applyFilter(state.shops, state.pickFilter);
+    shell("events", `
+      <h1 class="display">候補店舗を選択</h1>
+      ${stepperHtml(2)}
+      <p class="lead">MY LISTから候補を選んでください（選択中：<strong>${d.selected.length}店</strong>）</p>
+      ${filterBar(state.pickFilter, state.shops, "pick")}
+      ${state.shops.length === 0
+        ? emptyState("store", "MY LISTが空です", "まず店舗を登録しましょう。",
+            `<a class="btn filled mt" href="#/shops/new">${icon("add")} 店舗を追加</a>`)
+        : filtered.length
+          ? `<div class="shop-grid">${filtered.map(s => shopCard(s, { selectable: true, selected: d.selected.includes(s.id) })).join("")}</div>`
+          : emptyState("search", "店舗が見つかりません", "絞り込み条件を変えてみてください。")}
+      <p class="mt"><a href="#/shops/new">${icon("add", "sm")} 新しい店舗を登録する</a>
+        <span class="muted">（登録後、飲みリストから作成を再開できます）</span></p>
+      <div class="action-bar">
+        <button class="btn outlined" id="btn-back1">戻る</button>
+        <button class="btn filled" id="btn-to-confirm" ${d.selected.length ? "" : "disabled"}>確認へ（${d.selected.length}店選択中）</button>
+      </div>`);
+    bindFilter(state.pickFilter, "pick", viewCreateEvent);
+    $$("[data-select-shop]").forEach(el => {
+      const toggle = () => {
+        const id = el.dataset.selectShop;
+        d.selected = d.selected.includes(id) ? d.selected.filter(x => x !== id) : [...d.selected, id];
+        render();
+      };
+      el.onclick = toggle;
+      el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+    });
+    $("#btn-back1").onclick = () => { d.step = 1; render(); };
+    $("#btn-to-confirm").onclick = () => { d.step = 3; render(); };
+    return;
+  }
+
+  // step 3: confirm
+  const chosen = state.shops.filter(s => d.selected.includes(s.id));
+  shell("events", `
+    <h1 class="display">候補リストの確認</h1>
+    ${stepperHtml(3)}
+    <div class="card flat mb"><div class="card-body">
+      <h3 style="margin:0">${esc(d.event_name)}</h3>
+      <div class="meta-line">
+        ${d.event_date ? `<span class="row">${icon("event", "sm")} ${fmtDate(d.event_date)}</span>` : ""}
+        ${d.deadline ? `<span class="row">${icon("schedule", "sm")} 締切 ${fmtDateTime(d.deadline)}</span>` : ""}
+      </div>
+      ${d.message ? `<p class="small">${esc(d.message)}</p>` : ""}
+      <p class="muted">作成すると専用URLが発行され、投票受付が始まります。候補店舗の情報はスナップショットとして保存されます。</p>
+    </div></div>
+    <div class="shop-grid">${chosen.map(s => shopCard(s)).join("")}</div>
+    <div class="action-bar">
+      <button class="btn outlined" id="btn-back2">候補を選び直す</button>
+      <button class="btn filled" id="btn-create">${icon("check")} 飲み会を作成する</button>
+    </div>`);
+  $("#btn-back2").onclick = () => { d.step = 2; render(); };
+  $("#btn-create").onclick = async () => {
+    try {
+      const ev = await DB.createEvent({
+        event_name: d.event_name,
+        event_date: d.event_date || null,
+        deadline: d.deadline || null,
+        message: d.message
+      }, d.selected);
+      state.draft = null;
+      snack("飲み会を作成しました。URLをLINEで共有しましょう");
+      location.hash = "#/events/" + ev.id;
+    } catch (err) { snack("作成に失敗しました: " + err.message); }
+  };
+}
+
+/* ---------- Public event (login-free voting) ---------- */
+function participantTokenFor(shareToken) {
+  const key = "nomi-participant-" + shareToken;
+  let t = localStorage.getItem(key);
+  if (!t) { t = randomToken(); localStorage.setItem(key, t); }
+  return t;
+}
+async function viewPublic(shareToken) {
+  const pToken = participantTokenFor(shareToken);
+  let ev = null;
+  try { ev = await DB.getPublicEvent(shareToken, pToken); }
+  catch (e) { /* handled below */ }
+  if (!ev) {
+    shell("home", emptyState("info", "飲み会が見つかりません",
+      "URLが正しいか確認してください。リンクの有効期限が切れている場合もあります。"), { public: true });
+    return;
+  }
+  const st = effectiveStatus(ev);
+  const canVote = st === "voting";
+  const maxVotes = Math.max(0, ...ev.candidates.map(c => c.vote_count));
+  const decided = ev.candidates.find(c => c.id === ev.decided_event_shop_id);
+  const savedNickname = ev.my_nickname || localStorage.getItem("nomi-nickname") || "";
+  shell("home", `
+    <p class="muted" style="margin-top:12px">飲み会のお店投票</p>
+    <div class="row wrap"><h1 class="display" style="margin:0">${esc(ev.event_name)}</h1>${statusChip(ev)}</div>
+    <div class="meta-line" style="font-size:14px">
+      ${ev.event_date ? `<span class="row">${icon("event", "sm")} 開催日 ${fmtDate(ev.event_date)}</span>` : ""}
+      ${ev.deadline ? `<span class="row">${icon("schedule", "sm")} 投票締切 ${fmtDateTime(ev.deadline)}</span>` : ""}
+      <span class="row">${icon("group", "sm")} 投票者 ${ev.participants_count}人</span>
+    </div>
+    ${ev.message ? `<div class="card flat mb"><div class="card-body"><p style="margin:0">${esc(ev.message).replace(/\n/g, "<br>")}</p></div></div>` : ""}
+    ${decided ? `<div class="card mb"><div class="card-body">
+        <div class="row wrap"><span class="winner-badge">${icon("celebration")} お店が決まりました</span>
+        <h3 style="margin:0">${esc(decided.shop_name)}</h3></div>
+        ${sourceLinksHtml(decided.sources)}
+      </div></div>` : ""}
+    ${canVote ? `
+      <div class="field"><label for="v-nickname">ニックネーム（投票に表示されます）</label>
+        <input type="text" id="v-nickname" value="${esc(savedNickname)}" placeholder="例：たろう" maxlength="30"></div>
+      <p class="muted">${ev.my_vote_event_shop_id ? "投票済みです。別の店を選ぶと投票を変更できます。" : "行きたいお店を選んで投票してください（1人1票）。"}</p>`
+      : `<p class="muted">${st === "closed" ? "投票は終了しました。結果はこちらです。" : "現在の投票結果です。"}</p>`}
+    <div style="display:grid;gap:16px" class="mt">
+      ${ev.candidates.map(c => candidateCard(c, {
+        showVotes: true, total: ev.vote_count,
+        isWinner: maxVotes > 0 && c.vote_count === maxVotes,
+        isDecided: ev.decided_event_shop_id === c.id,
+        footer: `
+          ${c.recommendation_detail ? `<p class="small muted">${esc(c.recommendation_detail)}</p>` : ""}
+          ${sourceLinksHtml(c.sources)}
+          ${canVote ? `<button class="btn ${ev.my_vote_event_shop_id === c.id ? "selected" : "filled"} block mt" data-vote="${esc(c.id)}">
+            ${icon(ev.my_vote_event_shop_id === c.id ? "checkCircle" : "howToVote")}
+            ${ev.my_vote_event_shop_id === c.id ? "投票中（この店）" : "この店に投票"}</button>` : ""}`
+      })).join("")}
+    </div>
+    <p class="muted mt" style="text-align:center">NOMI LIST｜お気に入りのお店から、次の飲み会を決めよう</p>
+  `, { public: true });
+  $$("[data-vote]").forEach(btn => btn.onclick = async () => {
+    const nickname = ($("#v-nickname").value || "").trim();
+    if (!nickname) { snack("ニックネームを入力してください"); $("#v-nickname").focus(); return; }
+    localStorage.setItem("nomi-nickname", nickname);
+    btn.disabled = true;
+    try {
+      await DB.castVote(shareToken, nickname, pToken, btn.dataset.vote);
+      snack("投票しました");
+      render();
+    } catch (e) {
+      snack(e.message || "投票に失敗しました");
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ---------- Router ---------- */
+async function render() {
+  const params = new URLSearchParams(location.search);
+  const publicToken = params.get("event");
+  try {
+    if (publicToken) { await viewPublic(publicToken); return; }
+    if (IS_LIVE && !state.user) { viewLogin(); return; }
+    const hash = location.hash.replace(/^#/, "") || "/";
+    const parts = hash.split("/").filter(Boolean);
+    if (parts.length === 0) return await viewHome();
+    if (parts[0] === "shops") {
+      if (parts.length === 1) return await viewShops();
+      if (parts[1] === "new") return await viewShopForm(null);
+      if (parts.length === 2) return await viewShopDetail(parts[1]);
+      if (parts.length === 3 && parts[2] === "edit") return await viewShopForm(parts[1]);
+    }
+    if (parts[0] === "events") {
+      if (parts.length === 1) return await viewEvents();
+      if (parts[1] === "new") return await viewCreateEvent();
+      if (parts.length === 2) return await viewEventDetail(parts[1]);
+      if (parts.length === 3 && parts[2] === "result") return await viewResult(parts[1]);
+    }
+    return await viewHome();
+  } catch (e) {
+    console.error(e);
+    shell("home", emptyState("info", "エラーが発生しました",
+      (e && e.message) || "時間をおいて再読み込みしてください。"),
+      { public: Boolean(publicToken) });
+  }
+}
+
+(async function init() {
+  applyTheme();
+  try {
+    const { user } = await DB.init();
+    state.user = user;
+  } catch (e) {
+    console.error(e);
+    snack("初期化に失敗しました: " + e.message);
+  }
+  window.addEventListener("hashchange", render);
+  await render();
+})();
