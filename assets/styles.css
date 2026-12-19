@@ -406,3 +406,7 @@ form,.wizard-body,.field-row{min-width:0;max-width:100%}
 .wizard-dialog{animation:sheet-up .45s cubic-bezier(.32,.72,0,1)}
 .filter-menu{width:248px;max-height:min(62dvh,480px)}
 .filter-menu-foot .btn:disabled{opacity:.35}
+
+/* --- 2026-12-20 第8回改修 --- */
+.wizard-dialog{animation:none}
+.wizard-dialog.animate-in{animation:sheet-up .45s cubic-bezier(.32,.72,0,1)}

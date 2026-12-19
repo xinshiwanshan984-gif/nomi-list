@@ -662,6 +662,7 @@ function shell(activeTab, content, opts) {
     <main class="${isPublic ? "no-nav" : ""}">${content}</main>
     ${opts.fab || ""}
     ${nav}`;
+  if (!content.includes("wizard-dialog")) state.wizardOpen = false;
   bindAccount();
   bindHideOnScroll();
   if (!opts.keepScroll) window.scrollTo(0, 0);
@@ -834,10 +835,8 @@ function bindFilter(filter, shops, idPrefix, rerender) {
     draw();
     document.body.appendChild(menu);
     const r = btn.getBoundingClientRect();
-    const mh = menu.offsetHeight;
-    const below = window.innerHeight - r.bottom;
-    const top = below >= mh + 12 ? r.bottom + 6 : Math.max(8, r.top - mh - 6);
-    menu.style.top = (top + window.scrollY) + "px";
+    menu.style.maxHeight = Math.max(180, window.innerHeight - r.bottom - 18) + "px";
+    menu.style.top = (r.bottom + window.scrollY + 6) + "px";
     menu.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - menu.offsetWidth - 8)) + "px";
     document.addEventListener("click", filterMenuOutside, true);
     menu.addEventListener("click", e => {
@@ -851,7 +850,15 @@ function bindFilter(filter, shops, idPrefix, rerender) {
       if (!b) return;
       if (b.dataset.act === "clear") { selected = []; draw(); return; }
       closeFilterMenu();
-      if (b.dataset.act === "ok") { filter[key] = selected; rerender(); }
+      if (b.dataset.act === "ok") {
+        filter[key] = selected;
+        const y = window.scrollY;
+        const body = $(".wizard-body"); const bt = body ? body.scrollTop : 0;
+        Promise.resolve(rerender()).then(() => {
+          window.scrollTo(0, y);
+          const again = $(".wizard-body"); if (again) again.scrollTop = bt;
+        });
+      }
     });
   });
   $$("[data-clear-filters]").forEach(btn => btn.onclick = () => {
@@ -1301,7 +1308,7 @@ function stepperHtml(step) {
 function wizardShell(step, title, body, footer) {
   shell("home", `
     <div class="wizard-scrim">
-      <div class="wizard-dialog" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="wizard-dialog ${state.wizardOpen ? "" : "animate-in"}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
         <div class="wizard-head">
           <a class="icon-btn" href="#/" aria-label="閉じる">${icon("close")}</a>
           <h2>${esc(title)}</h2><div class="spacer"></div>
@@ -1312,6 +1319,7 @@ function wizardShell(step, title, body, footer) {
         <div class="wizard-foot">${footer}</div>
       </div>
     </div>`, { keepScroll: true });
+  state.wizardOpen = true;
 }
 async function viewCreateEvent() {
   if (!state.draft) state.draft = newDraft();
