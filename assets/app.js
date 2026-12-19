@@ -665,7 +665,8 @@ function shell(activeTab, content, opts) {
   if (!content.includes("wizard-dialog")) state.wizardOpen = false;
   bindAccount();
   bindHideOnScroll();
-  if (!opts.keepScroll) window.scrollTo(0, 0);
+  if (state.keepScrollOnce) { state.keepScrollOnce = false; }
+  else if (!opts.keepScroll) window.scrollTo(0, 0);
 }
 function pageHead(href, title, extra) {
   return `<div class="page-head">
@@ -835,7 +836,7 @@ function bindFilter(filter, shops, idPrefix, rerender) {
     draw();
     document.body.appendChild(menu);
     const r = btn.getBoundingClientRect();
-    menu.style.maxHeight = Math.max(180, window.innerHeight - r.bottom - 18) + "px";
+    menu.style.maxHeight = Math.min(360, Math.max(180, window.innerHeight - r.bottom - 18)) + "px";
     menu.style.top = (r.bottom + window.scrollY + 6) + "px";
     menu.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - menu.offsetWidth - 8)) + "px";
     document.addEventListener("click", filterMenuOutside, true);
@@ -854,10 +855,11 @@ function bindFilter(filter, shops, idPrefix, rerender) {
         filter[key] = selected;
         const y = window.scrollY;
         const body = $(".wizard-body"); const bt = body ? body.scrollTop : 0;
-        Promise.resolve(rerender()).then(() => {
+        state.keepScrollOnce = true;
+        Promise.resolve(rerender()).then(() => requestAnimationFrame(() => {
           window.scrollTo(0, y);
           const again = $(".wizard-body"); if (again) again.scrollTop = bt;
-        });
+        }));
       }
     });
   });
@@ -1416,7 +1418,7 @@ async function viewCreateEvent() {
       }, d.selected);
       state.draft = null;
       snack("飲み会を作成しました。URLをLINEで共有しましょう");
-      location.hash = "#/events/" + ev.id;
+      location.replace("#/events/" + ev.id);
     } catch (err) { snack("作成に失敗しました: " + err.message); }
   };
 }
