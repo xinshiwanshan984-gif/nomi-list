@@ -418,3 +418,5 @@ body.modal-open{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 .shop-rows{grid-template-columns:minmax(0,1fr)}
 .shop-row{min-width:0;max-width:100%;box-sizing:border-box}
 .wizard-dialog{max-width:min(640px,100vw);box-sizing:border-box}
+body.modal-open{position:static;overflow:hidden}
+.wizard-dialog,.wizard-dialog.animate-in{animation:none;transform:none}
