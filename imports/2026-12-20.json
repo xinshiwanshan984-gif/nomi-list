@@ -1,0 +1,351 @@
+[
+ {
+  "shop_name": "大漁",
+  "image_url": "https://tblg.k-img.com/restaurant/images/Rvw/23281/320x320_square_23281457.jpg",
+  "budget": "3,000〜4,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1-3-10",
+  "genre": "居酒屋",
+  "recommendation_short": "松本駅徒歩3分、1970年創業の老舗で海鮮と長野の地酒が楽しめる",
+  "tags": [
+   "駅近",
+   "個室",
+   "日本酒",
+   "郷土料理",
+   "海鮮"
+  ],
+  "sources": [
+   {
+    "source_type": "tabelog",
+    "url": "https://tabelog.com/nagano/A2002/A200201/20007126/"
+   }
+  ]
+ },
+ {
+  "shop_name": "味楽亭古里店",
+  "image_url": "",
+  "budget": "",
+  "area": "上田市古里",
+  "address": "長野県上田市古里856-3",
+  "genre": "その他",
+  "recommendation_short": "上田市古里にある、とんかつや洋食メニューが人気の和食店",
+  "tags": [
+   "とんかつ",
+   "洋食",
+   "和食",
+   "上田市古里"
+  ],
+  "sources": [
+   {
+    "source_type": "official",
+    "url": "https://www.instagram.com/miraku.tei_kosato"
+   }
+  ]
+ },
+ {
+  "shop_name": "半蔵 松本駅前店",
+  "image_url": "https://tblg.k-img.com/restaurant/images/Rvw/239735/320x320_square_4fd5d8470dd693060a84c4d3e4c9b235.jpg",
+  "budget": "2,000〜3,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1-5-3 ロングタイムアベニュー 1F",
+  "genre": "居酒屋",
+  "recommendation_short": "松本駅徒歩2分、扉付き完全個室で信州郷土料理と飲み放題",
+  "tags": [
+   "駅近",
+   "個室",
+   "郷土料理",
+   "飲み放題",
+   "日本酒"
+  ],
+  "sources": [
+   {
+    "source_type": "tabelog",
+    "url": "https://tabelog.com/nagano/A2002/A200201/20027307/"
+   }
+  ]
+ },
+ {
+  "shop_name": "年輪堂",
+  "image_url": "https://cdn.r-corona.jp/prd.rb.r-corona.jp/assets/site_files/lh1vnwp8/70912417/q5ja.jpg",
+  "budget": "3,000〜4,000円",
+  "area": "広丘駅",
+  "address": "長野県塩尻市広丘原新田182-30",
+  "genre": "居酒屋",
+  "recommendation_short": "広丘駅徒歩5分、創業30年の老舗居酒屋で最大60名の宴会にも対応",
+  "tags": [
+   "駅近",
+   "日本酒",
+   "飲み放題",
+   "宴会可",
+   "老舗"
+  ],
+  "sources": [
+   {
+    "source_type": "official",
+    "url": "https://nenrindo.owst.jp/"
+   }
+  ]
+ },
+ {
+  "shop_name": "安喜センタービアガーデン",
+  "image_url": "",
+  "budget": "",
+  "area": "塩尻市広丘",
+  "address": "長野県塩尻市広丘原新田1643",
+  "genre": "その他",
+  "recommendation_short": "塩尻市広丘にあるビアガーデン。詳細情報は要確認",
+  "tags": [
+   "ビアガーデン",
+   "塩尻市",
+   "広丘"
+  ],
+  "sources": [
+   {
+    "source_type": "google_maps",
+    "url": "https://www.google.com/maps/search/?api=1&query=%E5%AE%89%E5%96%9C%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%93%E3%82%A2%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3+%E5%A1%A9%E5%B0%BB%E5%B8%82"
+   }
+  ]
+ },
+ {
+  "shop_name": "じぶんどき 松本駅前店",
+  "image_url": "https://jibundoki.dkdining.com/matsumoto/wp-content/uploads/sites/11/2026/11/柚子胡椒ブリとセリの土鍋ご飯-380x380.jpg",
+  "budget": "4,000〜5,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1-3-4 ちくま工芸ビル 2・3階",
+  "genre": "居酒屋",
+  "recommendation_short": "松本駅徒歩2分、全席個室で天ぷらと土鍋ごはんが名物",
+  "tags": [
+   "駅近",
+   "個室",
+   "日本酒",
+   "宴会",
+   "土鍋ごはん"
+  ],
+  "sources": [
+   {
+    "source_type": "official",
+    "url": "https://jibundoki.dkdining.com/matsumoto/"
+   }
+  ]
+ },
+ {
+  "shop_name": "和のこころ きまま",
+  "image_url": "https://imgfp.hotp.jp/IMGH/23/16/P051622316/P051622316_368.jpg",
+  "budget": "3,000〜4,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1丁目3番地13号",
+  "genre": "居酒屋",
+  "recommendation_short": "松本駅徒歩4分、馬刺しや山賊焼きと地酒が楽しめる店",
+  "tags": [
+   "駅近",
+   "個室",
+   "日本酒",
+   "郷土料理",
+   "馬刺し"
+  ],
+  "sources": [
+   {
+    "source_type": "official",
+    "url": "https://www.hotpepper.jp/strJ003324761/"
+   }
+  ]
+ },
+ {
+  "shop_name": "雪国発酵酒場 ko-bo",
+  "image_url": "https://prcdn.freetls.fastly.net/release_image/109713/23/109713-23-90e668064a08198cf9e28a0487fd75dd-3560x2374.jpg?width=536&quality=85%2C75&format=jpeg&auto=webp&fit=bounds&bg-color=fff",
+  "budget": "3,000〜4,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1-2-20",
+  "genre": "居酒屋",
+  "recommendation_short": "発酵つまみとHAKUBA CRAFTのクラフトビールの酒場",
+  "tags": [
+   "駅近",
+   "クラフトビール",
+   "発酵料理",
+   "日本酒",
+   "山賊焼き"
+  ],
+  "sources": [
+   {
+    "source_type": "official",
+    "url": "https://hakubacraft.jp/pages/ko-bo-reservation"
+   }
+  ]
+ },
+ {
+  "shop_name": "松本ハイボールバー",
+  "image_url": "https://gourmet.cmosite.com/wp-content/uploads/sites/576/2017/12/スプラッシュハイボール.jpg",
+  "budget": "〜2,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1-3-4 ちくま工芸ビル 1階",
+  "genre": "バー",
+  "recommendation_short": "松本駅徒歩2分、強炭酸のハイボールと19時までのハッピーアワーが魅力",
+  "tags": [
+   "駅近",
+   "ハイボール",
+   "ハッピーアワー",
+   "深夜営業",
+   "貸切可"
+  ],
+  "sources": [
+   {
+    "source_type": "official",
+    "url": "https://highballbar-matsumoto.com/"
+   }
+  ]
+ },
+ {
+  "shop_name": "一鳥",
+  "image_url": "",
+  "budget": "3,000〜4,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1丁目2-24",
+  "genre": "焼き鳥",
+  "recommendation_short": "コの字カウンターのみの人気焼き鳥店。おまかせコースと鳥わさが評判",
+  "tags": [
+   "駅近",
+   "カウンター",
+   "おまかせコース",
+   "日本酒",
+   "人気店"
+  ],
+  "sources": [
+   {
+    "source_type": "google_maps",
+    "url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E9%B3%A5+%E6%9D%BE%E6%9C%AC+%E4%B8%AD%E5%A4%AE1-2-24"
+   }
+  ]
+ },
+ {
+  "shop_name": "海鮮と信州料理 茜 松本駅前店",
+  "image_url": "https://cdn.r-corona.jp/prd.rb.r-corona.jp/assets/site_files/njzbqxo2/64843815/9ge6_w1140h600.jpg",
+  "budget": "4,000〜5,000円",
+  "area": "松本駅",
+  "address": "長野県松本市中央1丁目8番10号3F",
+  "genre": "海鮮",
+  "recommendation_short": "松本駅徒歩3分の全席個室。海鮮盛り合わせと信州料理、馬刺しが楽しめる",
+  "tags": [
+   "駅近",
+   "個室",
+   "郷土料理",
+   "飲み放題",
+   "宴会"
+  ],
+  "sources": [
+   {
+    "source_type": "official",
+    "url": "https://akanematsumoto.owst.jp/"
+   }
+  ]
+ },
+ {
+  "shop_name": "肉山",
+  "image_url": "https://tblg.k-img.com/restaurant/images/Rvw/374395/640x640_rect_03aeb0f579d6b5b0fea5fd517a4026f2.jpg",
+  "budget": "7,000円〜",
+  "area": "吉祥寺",
+  "address": "東京都武蔵野市吉祥寺北町1-1-20 藤野ビル 2F",
+  "genre": "その他",
+  "recommendation_short": "完全予約制の赤身肉コース専門店。塊焼きをカットして次々提供される人気店",
+  "tags": [
+   "完全予約制",
+   "赤身肉",
+   "コース",
+   "個室",
+   "予約困難"
+  ],
+  "sources": [
+   {
+    "source_type": "tabelog",
+    "url": "https://tabelog.com/tokyo/A1320/A132001/13155313/"
+   }
+  ]
+ },
+ {
+  "shop_name": "たまや 吉祥寺",
+  "image_url": "https://image.kkday.com/v2/image/get/c_fill%2Ch_800%2Cq_55%2Ct_webp%2Cw_1240/s1.kkday.com/product_201169/20241001170150_N73JY/png",
+  "budget": "4,000〜5,000円",
+  "area": "吉祥寺",
+  "address": "東京都武蔵野市吉祥寺本町1-34-2 KSビル1F",
+  "genre": "焼き鳥",
+  "recommendation_short": "土佐備長炭で焼く焼き鳥と日本酒・ワインが楽しめるおしゃれな一軒",
+  "tags": [
+   "駅近",
+   "焼き鳥",
+   "日本酒",
+   "テラス席",
+   "デート"
+  ],
+  "sources": [
+   {
+    "source_type": "tabelog",
+    "url": "https://tabelog.com/tokyo/A1320/A132001/13175221/"
+   }
+  ]
+ },
+ {
+  "shop_name": "いせや総本店",
+  "image_url": "https://s3-ap-northeast-1.amazonaws.com/haraheri-fullhouse/upload_by_admin/iseya__.jpg",
+  "budget": "2,000〜3,000円",
+  "area": "吉祥寺",
+  "address": "東京都武蔵野市御殿山1-2-1",
+  "genre": "居酒屋",
+  "recommendation_short": "1928年創業、1本100円の焼き鳥と自家製シューマイが名物の老舗",
+  "tags": [
+   "駅近",
+   "老舗",
+   "焼き鳥",
+   "昼飲み",
+   "大衆酒場"
+  ],
+  "sources": [
+   {
+    "source_type": "tabelog",
+    "url": "https://tabelog.com/tokyo/A1320/A132001/13005894/"
+   }
+  ]
+ },
+ {
+  "shop_name": "カッパ",
+  "image_url": "https://s3-ap-northeast-1.amazonaws.com/haraheri-fullhouse/upload_by_admin/kichojoji_izakaya_image_0.jpg",
+  "budget": "3,000〜4,000円",
+  "area": "吉祥寺",
+  "address": "東京都武蔵野市吉祥寺南町1-5-9",
+  "genre": "居酒屋",
+  "recommendation_short": "1968年創業、駅近カウンターで味わう老舗のもつ焼きと老酒",
+  "tags": [
+   "駅近",
+   "老舗",
+   "もつ焼き",
+   "カウンター",
+   "一人飲み"
+  ],
+  "sources": [
+   {
+    "source_type": "tabelog",
+    "url": "https://tabelog.com/tokyo/A1320/A132001/13010009/"
+   }
+  ]
+ },
+ {
+  "shop_name": "闇太郎",
+  "image_url": "",
+  "budget": "3,000〜4,000円",
+  "area": "吉祥寺",
+  "address": "東京都武蔵野市吉祥寺東町1-18-18",
+  "genre": "居酒屋",
+  "recommendation_short": "約50年煮込む100円おでんが名物の、6坪カウンター酒場",
+  "tags": [
+   "おでん",
+   "老舗",
+   "カウンター",
+   "隠れ家",
+   "赤提灯"
+  ],
+  "sources": [
+   {
+    "source_type": "google_maps",
+    "url": "https://www.google.com/maps/search/?api=1&query=%E9%97%87%E5%A4%AA%E9%83%8E+%E5%90%89%E7%A5%A5%E5%AF%BA"
+   }
+  ]
+ }
+]

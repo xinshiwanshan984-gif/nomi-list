@@ -1557,6 +1557,20 @@ async function viewImportMany(encoded) {
   };
 }
 
+async function viewImportFile(name) {
+  if (!/^[a-z0-9-]+$/.test(name)) { shell("shops", emptyState("info", "リンクが正しくありません", "")); return; }
+  try {
+    const res = await fetch("imports/" + name + ".json");
+    if (!res.ok) throw new Error("not found");
+    const shops = await res.json();
+    const enc = btoa(unescape(encodeURIComponent(JSON.stringify(shops))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    await viewImportMany(enc);
+  } catch (e) {
+    shell("shops", emptyState("info", "読み込めませんでした", "時間をおいて再読み込みしてください。"));
+  }
+}
+
 /* ---------- Router ---------- */
 async function render() {
   const params = new URLSearchParams(location.search);
@@ -1566,6 +1580,8 @@ async function render() {
     if (IS_LIVE && !state.user) { viewLogin(); return; }
     const importMany = params.get("importmany");
     if (importMany) { await viewImportMany(importMany); return; }
+    const importFile = params.get("importfile");
+    if (importFile) { await viewImportFile(importFile); return; }
     const hash = location.hash.replace(/^#/, "") || "/";
     const parts = hash.split("/").filter(Boolean);
     if (parts.length === 0) return await viewHome();
