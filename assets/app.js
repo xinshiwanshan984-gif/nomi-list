@@ -1507,6 +1507,56 @@ async function viewPublic(shareToken) {
   });
 }
 
+/* ---------- Bulk import (?importmany=) ---------- */
+async function viewImportMany(encoded) {
+  let shops = [];
+  try {
+    const json = decodeURIComponent(escape(atob(encoded.replace(/-/g, "+").replace(/_/g, "/"))));
+    shops = JSON.parse(json);
+    if (!Array.isArray(shops)) shops = [];
+  } catch (e) { shops = []; }
+  const existing = await DB.listShops().catch(() => []);
+  const existingNames = new Set(existing.map(s => s.shop_name));
+  const fresh = shops.filter(s => s && s.shop_name && !existingNames.has(s.shop_name));
+  const dupes = shops.filter(s => s && s.shop_name && existingNames.has(s.shop_name));
+  shell("shops", `
+    ${pageHead("#/shops", "まとめて登録")}
+    <p class="muted">${fresh.length}件をMY LISTに登録します${dupes.length ? `（登録済みの${dupes.length}件はスキップ）` : ""}。</p>
+    <div style="display:grid;gap:8px" class="mt">
+      ${fresh.map(s => `<div class="card" style="padding:12px 16px"><strong>${esc(s.shop_name)}</strong>
+        <div class="muted">${esc([s.area, s.genre, s.budget].filter(Boolean).join(" ・ "))}</div></div>`).join("")}
+    </div>
+    <div class="mt" style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn text" id="btn-import-cancel">キャンセル</button>
+      <button class="btn filled" id="btn-import-many" ${fresh.length ? "" : "disabled"}>${fresh.length}件を登録する</button>
+    </div>
+  `);
+  $("#btn-import-cancel").onclick = () => { history.replaceState(null, "", location.pathname + "#/shops"); render(); };
+  const btn = $("#btn-import-many");
+  if (btn) btn.onclick = async () => {
+    btn.disabled = true;
+    btn.textContent = "登録中...";
+    let done = 0, failed = 0;
+    for (const s of fresh) {
+      try {
+        await DB.saveShop({
+          shop_name: s.shop_name, image_url: s.image_url || "", budget: s.budget || "",
+          genre: s.genre || "", area: s.area || "", address: s.address || "",
+          recommendation_short: s.recommendation_short || "", tags: s.tags || [],
+          sources: (s.sources || []).map(x => ({
+            source_type: x.source_type, source_url: x.source_url || x.url || "",
+            is_reservation_url: x.source_type === "reservation"
+          })).filter(x => x.source_url)
+        });
+        done++;
+      } catch (e) { failed++; }
+    }
+    history.replaceState(null, "", location.pathname + "#/shops");
+    snack(failed ? `${done}件登録、${failed}件失敗しました` : `${done}件をMY LISTに登録しました`);
+    render();
+  };
+}
+
 /* ---------- Router ---------- */
 async function render() {
   const params = new URLSearchParams(location.search);
@@ -1514,6 +1564,8 @@ async function render() {
   try {
     if (publicToken) { await viewPublic(publicToken); return; }
     if (IS_LIVE && !state.user) { viewLogin(); return; }
+    const importMany = params.get("importmany");
+    if (importMany) { await viewImportMany(importMany); return; }
     const hash = location.hash.replace(/^#/, "") || "/";
     const parts = hash.split("/").filter(Boolean);
     if (parts.length === 0) return await viewHome();
