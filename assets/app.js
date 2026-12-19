@@ -663,6 +663,7 @@ function shell(activeTab, content, opts) {
     ${opts.fab || ""}
     ${nav}`;
   if (!content.includes("wizard-dialog")) state.wizardOpen = false;
+  document.body.classList.toggle("modal-open", content.includes("wizard-dialog"));
   bindAccount();
   bindHideOnScroll();
   if (state.keepScrollOnce) { state.keepScrollOnce = false; }
