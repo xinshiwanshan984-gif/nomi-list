@@ -254,3 +254,36 @@ h3.title{font-size:16px;margin:20px 0 8px;font-weight:700}
   border-radius:var(--radius-full);padding:2px 10px;font-weight:700;display:inline-block}
 .divider{border:none;border-top:1px solid var(--md-outline-variant);margin:24px 0}
 .back-link{display:inline-flex;align-items:center;gap:4px;min-height:48px;font-weight:600;color:var(--md-on-surface-variant)}
+
+/* --- Gmail式レイアウト（2026-12-20改修） --- */
+:root{--nav-h:64px}
+main{padding-top:12px}
+.app-search-wrap{
+  position:sticky;top:0;z-index:20;background:var(--md-surface);
+  padding:calc(env(safe-area-inset-top) + 8px) 0 8px;
+  transition:transform .25s ease,opacity .25s ease;
+}
+.app-search-wrap.hidden-bar{transform:translateY(-110%);opacity:0;pointer-events:none}
+.app-search-wrap .search-bar{margin:0;min-height:56px;padding-right:8px;box-shadow:var(--md-shadow)}
+.avatar-btn{border:none;background:transparent;padding:4px;border-radius:50%;display:inline-flex;flex:none}
+.filter-row{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.filter-row::-webkit-scrollbar{display:none}
+/* M3 filter chip: 高さ32dp・角丸8dp・選択時はチェックアイコン */
+.chip.filter-chip{min-height:32px;height:32px;padding:0 12px;font-size:13px;white-space:nowrap;flex:none}
+.chip.filter-chip .icon{width:18px;height:18px}
+.chip.filter-chip.clear{color:var(--md-error);border-color:var(--md-outline-variant)}
+.bottom-nav{height:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+.btn{white-space:nowrap}
+.fab-stack{position:fixed;right:16px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);z-index:25;
+  display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.fab-stack .fab{position:static}
+.fab.fab-sub{min-height:48px;padding:0 16px;background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+/* ボトムシート */
+.sheet-scrim{align-items:flex-end;padding:0}
+.sheet{background:var(--md-surface-container-low);border-radius:28px 28px 0 0;padding:12px 24px calc(20px + env(safe-area-inset-bottom));
+  width:100%;max-width:640px;max-height:80vh;overflow-y:auto}
+.sheet-handle{width:32px;height:4px;border-radius:2px;background:var(--md-outline-variant);margin:0 auto 16px}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet-chips{margin:16px 0 8px}
+.sheet-actions{display:flex;align-items:center;gap:8px;margin-top:16px}
+.sheet-actions .btn{min-height:44px;padding:8px 20px}
