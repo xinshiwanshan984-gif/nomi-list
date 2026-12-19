@@ -493,7 +493,7 @@ const SupabaseDB = (() => {
     },
     async listEvents() {
       const { data, error } = await sb.from("events")
-        .select("*, event_shops(*)").order("created_at", { ascending: false });
+        .select("*, event_shops:event_shops!event_shops_event_id_fkey(*)").order("created_at", { ascending: false });
       if (error) throw error;
       const rows = data || [];
       const { votes, participants } = await fetchVotesParticipants(rows.map(r => r.id));
@@ -501,7 +501,7 @@ const SupabaseDB = (() => {
     },
     async getEvent(id) {
       const { data, error } = await sb.from("events")
-        .select("*, event_shops(*)").eq("id", id).maybeSingle();
+        .select("*, event_shops:event_shops!event_shops_event_id_fkey(*)").eq("id", id).maybeSingle();
       if (error) throw error;
       if (!data) return null;
       const { votes, participants } = await fetchVotesParticipants([id]);
