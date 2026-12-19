@@ -1316,10 +1316,7 @@ async function viewCreateEvent() {
   state.shops = await DB.listShops();
 
   if (d.step === 1) {
-    shell("home", `
-      <a class="back-link" href="#/events" aria-label="戻る">${icon("chevronLeft")}</a>
-      <h1 class="display">飲み会を作成</h1>
-      ${stepperHtml(1)}
+    wizardShell(1, "飲み会を作成", `
       <form id="event-form">
         <div class="field"><label for="e-name">飲み会名 *</label>
           <input type="text" id="e-name" required value="${esc(d.event_name)}" placeholder="例：6月度 部署飲み会"></div>
