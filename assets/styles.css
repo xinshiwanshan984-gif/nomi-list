@@ -385,3 +385,18 @@ main{padding-top:12px}
 main{animation:page-in .22s ease-in-out}
 .chip,.btn,.fab,.shop-row,.bottom-nav a .nav-icon{transition:background .18s ease-in-out,color .18s ease-in-out,border-color .18s ease-in-out,filter .18s ease-in-out}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* --- 2026-12-20 第6回改修 --- */
+main{animation:none}
+.dialog-scrim{animation:none}
+.wizard-scrim{animation:fade-in .3s ease-out}
+.wizard-dialog{animation:sheet-up .45s cubic-bezier(.32,.72,0,1)}
+.sheet{animation:sheet-up .45s cubic-bezier(.32,.72,0,1)}
+.filter-menu{animation:menu-in .2s ease-out}
+.chip,.btn,.fab,.shop-row{transition:none}
+/* iOSの日付入力のはみ出し対策 */
+.field input[type="date"],.field input[type="datetime-local"]{
+  display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  -webkit-appearance:none;appearance:none;text-align:left;
+}
+form,.wizard-body,.field-row{min-width:0;max-width:100%}
