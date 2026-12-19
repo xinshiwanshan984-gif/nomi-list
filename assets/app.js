@@ -856,17 +856,25 @@ function bindFilter(filter, shops, idPrefix, rerender) {
         const y = window.scrollY;
         const body = $(".wizard-body"); const bt = body ? body.scrollTop : 0;
         state.keepScrollOnce = true;
-        Promise.resolve(rerender()).then(() => requestAnimationFrame(() => {
-          window.scrollTo(0, y);
-          const again = $(".wizard-body"); if (again) again.scrollTop = bt;
-        }));
+        Promise.resolve(rerender()).then(() => {
+          const restore = () => {
+            window.scrollTo(0, y);
+            const again = $(".wizard-body"); if (again) again.scrollTop = bt;
+          };
+          requestAnimationFrame(restore);
+          setTimeout(restore, 80);
+          setTimeout(restore, 250);
+        });
       }
     });
   });
   $$("[data-clear-filters]").forEach(btn => btn.onclick = () => {
     if (btn.dataset.clearFilters !== idPrefix) return;
     FILTER_DEFS.forEach(d => filter[d.key] = []);
-    closeFilterMenu(); rerender();
+    closeFilterMenu();
+    const y = window.scrollY;
+    state.keepScrollOnce = true;
+    Promise.resolve(rerender()).then(() => window.scrollTo(0, y));
   });
   bindAccount();
 }

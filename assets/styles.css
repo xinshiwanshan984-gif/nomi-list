@@ -410,3 +410,4 @@ form,.wizard-body,.field-row{min-width:0;max-width:100%}
 /* --- 2026-12-20 第8回改修 --- */
 .wizard-dialog{animation:none}
 .wizard-dialog.animate-in{animation:sheet-up .45s cubic-bezier(.32,.72,0,1)}
+html,body{overflow-anchor:none}
