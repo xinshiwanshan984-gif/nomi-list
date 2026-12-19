@@ -841,8 +841,8 @@ function bindFilter(filter, shops, idPrefix, rerender) {
     document.body.appendChild(menu);
     const r = btn.getBoundingClientRect();
     menu.style.maxHeight = Math.min(360, Math.max(180, window.innerHeight - r.bottom - 18)) + "px";
-    menu.style.top = (r.bottom + window.scrollY + 6) + "px";
-    menu.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - menu.offsetWidth - 8)) + "px";
+    menu.style.top = (r.bottom + 6) + "px";
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + "px";
     document.addEventListener("click", filterMenuOutside, true);
     menu.addEventListener("click", e => {
       const item = e.target.closest("[data-val]");
