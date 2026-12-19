@@ -896,23 +896,83 @@ function shopFormHtml(shop) {
 }
 
 async function autofillFromUrl(url) {
-  // ブラウザから直接取得を試み、OpenGraph等のメタ情報だけを読む。
-  // CORSで弾かれるサイトが多いため、失敗時は手動入力へフォールバックする。
-  const res = await fetch(url, { mode: "cors", credentials: "omit" });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const html = await res.text();
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const meta = prop => {
-    const el = doc.querySelector(`meta[property="${prop}"], meta[name="${prop}"]`);
-    return el ? (el.getAttribute("content") || "").trim() : "";
-  };
-  let title = meta("og:title") || (doc.title || "").trim();
-  title = title.split(/[|｜\-–—]/)[0].trim();
-  return {
-    shop_name: title,
-    image_url: meta("og:image"),
-    recommendation_short: meta("og:description").slice(0, 80)
-  };
+  // 1) GoogleマップURLはURL自体から店名を取る
+  const gmaps = url.match(/google\.[^/]+\/maps\/place\/([^/@]+)/) ||
+                url.match(/[?&]q=([^&]+)/);
+  if (/google\.[^/]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/.test(url) && gmaps) {
+    return { shop_name: decodeURIComponent(gmaps[1].replace(/\+/g, " ")).trim() };
+  }
+  // 2) メタ情報取得サービス経由（CORS回避）。店名・画像・説明を取得する
+  let info = {};
+  try {
+    const res = await fetch("https://api.microlink.io?url=" + encodeURIComponent(url));
+    const json = await res.json();
+    const d = (json && json.data) || {};
+    info = {
+      shop_name: cleanShopTitle(d.title || ""),
+      image_url: (d.image && d.image.url) || "",
+      description: d.description || ""
+    };
+  } catch (e) { /* 次の手段へ */ }
+  // 3) 直接取得（OpenGraph）で補完
+  if (!info.shop_name || !info.image_url) {
+    try {
+      const res = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (res.ok) {
+        const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+        const meta = prop => {
+          const el = doc.querySelector(`meta[property="${prop}"], meta[name="${prop}"]`);
+          return el ? (el.getAttribute("content") || "").trim() : "";
+        };
+        info.shop_name = info.shop_name || cleanShopTitle(meta("og:title") || doc.title || "");
+        info.image_url = info.image_url || meta("og:image");
+        info.description = info.description || meta("og:description");
+      }
+    } catch (e) { /* 手動入力へ */ }
+  }
+  // 食べログ等の説明文「店名 (エリア/ジャンル)の店舗情報は…」から分解
+  const m = (info.description || "").match(/^(.+?)\s*[(（]([^/／)）]+)[/／]([^)）]+)[)）]/);
+  if (m) {
+    if (!info.shop_name || /^\d+$/.test(info.shop_name)) info.shop_name = m[1].trim();
+    info.area = m[2].trim();
+    info.genre = guessGenre(m[3]);
+  }
+  if (/^\d+$/.test(info.shop_name || "")) info.shop_name = "";
+  info.budget = guessBudget(info.description || "");
+  info.recommendation_short = (info.description || "").slice(0, 80);
+  return info;
+}
+
+function cleanShopTitle(title) {
+  return (title || "")
+    .replace(/\s*[(（][^)）]*[)）]\s*$/, "")
+    .split(/[|｜]/)[0]
+    .replace(/\s*[-–—]\s*(食べログ|ホットペッパーグルメ|ぐるなび|Retty|公式サイト).*$/, "")
+    .trim();
+}
+
+function guessGenre(text) {
+  const t = text || "";
+  const rules = [
+    [/焼き鳥|焼鳥|串焼/, "焼き鳥"], [/焼肉|ホルモン/, "焼肉"],
+    [/寿司|海鮮|魚介|刺身/, "海鮮"], [/イタリアン|ピザ|パスタ/, "イタリアン"],
+    [/中華|餃子|ラーメン/, "中華"], [/バー|BAR|ダイニングバー/, "バー"],
+    [/居酒屋|酒場|バル/, "居酒屋"], [/和食|割烹|懐石|そば|うどん/, "和食"]
+  ];
+  for (const [re, g] of rules) if (re.test(t)) return g;
+  return "";
+}
+
+function guessBudget(text) {
+  const m = (text || "").match(/[￥¥]([\d,]+)\s*[〜~\-–]\s*[￥¥]?([\d,]+)/);
+  if (!m) return "";
+  const avg = (parseInt(m[1].replace(/,/g, ""), 10) + parseInt(m[2].replace(/,/g, ""), 10)) / 2;
+  if (avg <= 2000) return "〜2,000円";
+  if (avg <= 3000) return "2,000〜3,000円";
+  if (avg <= 4000) return "3,000〜4,000円";
+  if (avg <= 5000) return "4,000〜5,000円";
+  if (avg <= 7000) return "5,000〜7,000円";
+  return "7,000円〜";
 }
 
 async function viewShopForm(id) {
@@ -937,11 +997,14 @@ async function viewShopForm(id) {
       if (info.shop_name && !$("#f-name").value) $("#f-name").value = info.shop_name;
       if (info.image_url && !$("#f-image").value) $("#f-image").value = info.image_url;
       if (info.recommendation_short && !$("#f-rec-short").value) $("#f-rec-short").value = info.recommendation_short;
+      if (info.area && !$("#f-area").value) $("#f-area").value = info.area;
+      if (info.genre && !$("#f-genre").value) $("#f-genre").value = info.genre;
+      if (info.budget && !$("#f-budget").value) $("#f-budget").value = info.budget;
       status.textContent = info.shop_name
         ? "取得できました。内容を確認して、足りない項目を補ってください。"
         : "ページ情報が取得できませんでした。手動で入力してください（リンクURLは保存されます）。";
     } catch (e) {
-      status.textContent = "このサイトはブラウザから直接取得できませんでした。手動で入力してください（リンクURLは保存されます）。";
+      status.textContent = "このサイトからは情報を取得できませんでした。手動で入力してください（リンクURLは保存されます）。";
     }
   };
   $("#shop-form").onsubmit = async e => {
