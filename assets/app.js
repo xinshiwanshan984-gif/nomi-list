@@ -666,6 +666,12 @@ function shell(activeTab, content, opts) {
   bindHideOnScroll();
   if (!opts.keepScroll) window.scrollTo(0, 0);
 }
+function pageHead(href, title, extra) {
+  return `<div class="page-head">
+    <a class="back-link" href="${href}" aria-label="戻る">${icon("chevronLeft")}</a>
+    <h1>${esc(title)}</h1>${extra || ""}
+  </div>`;
+}
 function shopCard(shop, opts) {
   opts = opts || {};
   const inner = `
@@ -785,7 +791,7 @@ function applyFilter(shops, filter) {
     return true;
   });
 }
-// プルダウンチップから開くチェックボックスメニュー（即時反映・複数選択）
+// プルダウンチップから開くチェックボックスメニュー（OKで確定・複数選択）
 function closeFilterMenu() {
   const m = $(".filter-menu"); if (m) m.remove();
   document.removeEventListener("click", filterMenuOutside, true);
@@ -809,15 +815,21 @@ function bindFilter(filter, shops, idPrefix, rerender) {
     closeFilterMenu();
     if (wasOpen) return;
     const values = filterValues(shops, key);
+    let selected = [...filter[key]];
     const menu = document.createElement("div");
     menu.className = "filter-menu"; menu.dataset.key = key;
     menu.setAttribute("role", "menu");
     const draw = () => {
-      menu.innerHTML = values.map(v => `
-        <button type="button" class="filter-menu-item ${filter[key].includes(v) ? "checked" : ""}" data-val="${esc(v)}" role="menuitemcheckbox" aria-checked="${filter[key].includes(v)}">
-          ${icon(filter[key].includes(v) ? "checkBox" : "checkBoxBlank")}<span>${esc(v)}</span>
-        </button>`).join("") +
-        (filter[key].length ? `<button type="button" class="filter-menu-item clear" data-clear="1">${icon("close")}<span>クリア</span></button>` : "");
+      menu.innerHTML = `<div class="filter-menu-list">` + values.map(v => `
+        <button type="button" class="filter-menu-item ${selected.includes(v) ? "checked" : ""}" data-val="${esc(v)}" role="menuitemcheckbox" aria-checked="${selected.includes(v)}">
+          ${icon(selected.includes(v) ? "checkBox" : "checkBoxBlank")}<span>${esc(v)}</span>
+        </button>`).join("") + `</div>
+        <div class="filter-menu-foot">
+          <button type="button" class="btn text" data-act="clear">クリア</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn outlined" data-act="cancel">キャンセル</button>
+          <button type="button" class="btn filled" data-act="ok">OK</button>
+        </div>`;
     };
     draw();
     document.body.appendChild(menu);
@@ -826,20 +838,17 @@ function bindFilter(filter, shops, idPrefix, rerender) {
     menu.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - menu.offsetWidth - 8)) + "px";
     document.addEventListener("click", filterMenuOutside, true);
     menu.addEventListener("click", e => {
-      const item = e.target.closest("[data-val],[data-clear]");
-      if (!item) return;
-      if (item.dataset.clear) filter[key] = [];
-      else {
+      const item = e.target.closest("[data-val]");
+      if (item) {
         const v = item.dataset.val;
-        filter[key] = filter[key].includes(v) ? filter[key].filter(x => x !== v) : [...filter[key], v];
+        selected = selected.includes(v) ? selected.filter(x => x !== v) : [...selected, v];
+        draw(); return;
       }
-      draw();
-      // 一覧とチップ表示を更新し、メニューは開いたままにする
-      const reopen = () => {
-        const chip = document.querySelector(`[data-open-filter="${idPrefix}:${key}"]`);
-        if (chip) chip.click();
-      };
-      Promise.resolve(rerender()).then(reopen);
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      if (b.dataset.act === "clear") { selected = []; draw(); return; }
+      closeFilterMenu();
+      if (b.dataset.act === "ok") { filter[key] = selected; rerender(); }
     });
   });
   $$("[data-clear-filters]").forEach(btn => btn.onclick = () => {
@@ -927,10 +936,8 @@ async function viewShopDetail(id) {
   const shop = await DB.getShop(id);
   if (!shop) { shell("shops", emptyState("info", "店舗が見つかりません", "削除された可能性があります。")); return; }
   shell("shops", `
-    <a class="back-link" href="#/shops" aria-label="戻る">${icon("chevronLeft")}</a>
+    ${pageHead("#/shops", shop.shop_name, shop.is_sample ? '<span class="sample-note">サンプル</span>' : "")}
     <div class="hero">${thumbHtml(shop)}</div>
-    <div class="row wrap"><h1 class="display" style="margin:0">${esc(shop.shop_name)}</h1>
-      ${shop.is_sample ? '<span class="sample-note">サンプルデータ</span>' : ""}</div>
     <div class="meta-line" style="font-size:14px">
       ${shop.budget ? `<span class="row">${icon("payments", "sm")} ${esc(shop.budget)}</span>` : ""}
       ${shop.genre ? `<span class="row">${icon("restaurant", "sm")} ${esc(shop.genre)}</span>` : ""}
@@ -1099,8 +1106,7 @@ async function viewShopForm(id) {
   }
   if (id && !shop) { shell("shops", emptyState("info", "店舗が見つかりません", "")); return; }
   shell("shops", `
-    <a class="back-link" href="${id ? "#/shops/" + esc(id) : "#/shops"}">${icon("arrowBack")} 戻る</a>
-    <h1 class="display">${id ? "店舗を編集" : "店舗を追加"}</h1>
+    ${pageHead(id ? "#/shops/" + esc(id) : "#/shops", id ? "店舗を編集" : "店舗を追加")}
     ${shopFormHtml(shop)}
   `);
   $("#btn-cancel").onclick = () => { location.hash = id ? "#/shops/" + id : "#/shops"; };
@@ -1167,7 +1173,7 @@ function shareBlock(ev, opts) {
   return `
     <h3 class="title">${opts.decided ? "決定をLINEで共有" : "参加者に共有"}</h3>
     <div class="share-url"><code>${esc(url)}</code>
-      <button class="btn tonal" id="btn-copy-url">${icon("contentCopy")} コピー</button></div>
+      <button class="icon-btn" id="btn-copy-url" aria-label="URLをコピー">${icon("contentCopy")}</button></div>
     <a class="btn line block" href="${esc(lineShareUrl(text))}" target="_blank" rel="noopener noreferrer">${icon("share")} LINEで共有</a>
     <p class="muted mt">参加者はログイン不要で、ニックネームを入れて1人1票投票できます（投票の変更も可能）。</p>
     <script type="application/json" id="share-text">${JSON.stringify(text).replace(/</g, "\\u003c")}<\/script>`;
@@ -1185,9 +1191,7 @@ async function viewEventDetail(id) {
   const st = effectiveStatus(ev);
   const maxVotes = Math.max(0, ...ev.candidates.map(c => c.vote_count));
   shell("home", `
-    <a class="back-link" href="#/events" aria-label="戻る">${icon("chevronLeft")}</a>
-    <div class="row wrap"><h1 class="display" style="margin:0">${esc(ev.event_name)}</h1>
-      ${ev.is_sample ? '<span class="sample-note">サンプル</span>' : ""}${statusChip(ev)}</div>
+    ${pageHead("#/", ev.event_name, (ev.is_sample ? '<span class="sample-note">サンプル</span>' : "") + statusChip(ev))}
     <div class="meta-line" style="font-size:14px">
       ${ev.event_date ? `<span class="row">${icon("event", "sm")} ${fmtDate(ev.event_date)}</span>` : ""}
       ${ev.deadline ? `<span class="row">${icon("schedule", "sm")} 投票締切 ${fmtDateTime(ev.deadline)}</span>` : ""}
@@ -1204,13 +1208,14 @@ async function viewEventDetail(id) {
       })).join("")}
     </div>
     <div class="action-bar">
-      <a class="btn filled" href="#/events/${esc(ev.id)}/result">${icon("poll")} 結果を見る</a>
       ${st === "voting" ? `<button class="btn outlined" id="btn-close-vote">締め切る</button>` : ""}
       ${st === "closed" && !ev.decided_event_shop_id ? `<button class="btn outlined" id="btn-reopen-vote">投票を再開</button>` : ""}
+      <a class="btn filled" href="#/events/${esc(ev.id)}/result">${icon("poll")} 結果を見る</a>
     </div>
     ${shareBlock(ev)}
-    <hr class="divider">
-    <button class="btn text" id="btn-delete-event" style="color:var(--md-error)">${icon("delete")} 飲み会を削除</button>
+    <div class="delete-row">
+      <button class="btn outlined danger-outline" id="btn-delete-event">${icon("delete")} 飲み会を削除</button>
+    </div>
   `);
   bindShare(ev);
   const close = $("#btn-close-vote");
@@ -1223,7 +1228,7 @@ async function viewEventDetail(id) {
   };
   $("#btn-delete-event").onclick = async () => {
     if (await confirmDialog("飲み会を削除しますか？", `「${ev.event_name}」と投票データを削除します。`, "削除")) {
-      await DB.deleteEvent(ev.id); snack("飲み会を削除しました"); location.hash = "#/events";
+      await DB.deleteEvent(ev.id); snack("飲み会を削除しました"); location.hash = "#/";
     }
   };
 }
@@ -1236,17 +1241,16 @@ async function viewResult(id) {
   const decided = ev.candidates.find(c => c.id === ev.decided_event_shop_id);
   const reservation = decided ? (decided.sources || []).find(s => s.is_reservation_url || s.source_type === "reservation") : null;
   shell("home", `
-    <a class="back-link" href="#/events/${esc(ev.id)}" aria-label="戻る">${icon("chevronLeft")}</a>
-    <div class="row wrap"><h1 class="display" style="margin:0">投票結果</h1>${statusChip(ev)}</div>
+    ${pageHead("#/events/" + esc(ev.id), "投票結果", statusChip(ev))}
     <p class="lead">${esc(ev.event_name)} ／ 投票者 ${ev.participants_count}人・${ev.vote_count}票</p>
     ${decided ? `<div class="card flat mb"><div class="card-body">
       <div class="row wrap"><span class="winner-badge">${icon("celebration")} 決定店舗</span><h3 style="margin:0">${esc(decided.shop_name)}</h3></div>
       <div class="meta-line">${decided.budget ? `<span>${esc(decided.budget)}</span>` : ""}${decided.area ? `<span>${esc(decided.area)}</span>` : ""}</div>
       ${sourceLinksHtml(decided.sources)}
       <div class="action-bar">
-        ${reservation ? `<a class="btn filled" href="${esc(reservation.source_url)}" target="_blank" rel="noopener noreferrer">${icon("event")} 予約ページへ</a>` : ""}
-        ${ev.status === "decided" ? `<button class="btn tonal" id="btn-reserved">${icon("check")} 予約済み</button>` : ""}
         ${ev.status !== "finished" ? `<button class="btn outlined" id="btn-finish">終了する</button>` : ""}
+        ${ev.status === "decided" ? `<button class="btn tonal" id="btn-reserved">${icon("check")} 予約済み</button>` : ""}
+        ${reservation ? `<a class="btn filled" href="${esc(reservation.source_url)}" target="_blank" rel="noopener noreferrer">${icon("event")} 予約ページへ</a>` : ""}
       </div>
     </div></div>
     ${shareBlock(ev, { decided: true })}` : ""}
@@ -1329,7 +1333,8 @@ async function viewCreateEvent() {
           <textarea id="e-message" placeholder="例：みんな投票してね！金曜までに決めたいです">${esc(d.message)}</textarea></div>
       </form>`,
       `<a class="btn outlined" href="#/">キャンセル</a>
-       <button type="submit" form="event-form" class="btn filled">候補を選ぶ</button>`);
+       <button type="button" class="btn filled" id="btn-step1-next">次へ</button>`);
+    $("#btn-step1-next").onclick = () => $("#event-form").requestSubmit();
     $("#event-form").onsubmit = e => {
       e.preventDefault();
       d.event_name = $("#e-name").value.trim();
