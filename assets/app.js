@@ -415,6 +415,9 @@ const SupabaseDB = (() => {
       sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
       // OAuthリダイレクト直後はセッション確立が非同期のため、明示的に交換・待機する
       const params = new URLSearchParams(location.search);
+      const hashParams = new URLSearchParams(location.hash.replace(/^#\/?/, ""));
+      window.__authError = params.get("error_description") || params.get("error") ||
+        hashParams.get("error_description") || hashParams.get("error") || "";
       if (params.get("code")) {
         await sb.auth.exchangeCodeForSession(params.get("code")).catch(() => {});
         history.replaceState(null, "", location.pathname + location.hash);
@@ -748,6 +751,7 @@ function viewLogin() {
       <h1 class="display">NOMI LIST</h1>
       <p class="lead">お気に入りのお店をストックして、<br>みんなで次のお店を決める。</p>
       <p class="muted mb">MY LISTと飲み会の管理には、幹事のGoogleログインが必要です。<br>投票する参加者はログイン不要です。</p>
+      ${window.__authError ? `<p class="muted mb" style="color:var(--md-error,#f2b8b5)">ログインエラー: ${esc(window.__authError)}</p>` : ""}
       <button class="btn filled block" id="btn-login">${icon("person")} Googleでログイン</button>
     </div>`);
   $("#btn-login").onclick = async () => {
