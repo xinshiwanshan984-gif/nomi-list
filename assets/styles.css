@@ -415,3 +415,6 @@ html,body{overflow-anchor:none}
 body.modal-open{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 .wizard-scrim{height:100dvh}
 .wizard-dialog{transform:none}
+.shop-rows{grid-template-columns:minmax(0,1fr)}
+.shop-row{min-width:0;max-width:100%;box-sizing:border-box}
+.wizard-dialog{max-width:min(640px,100vw);box-sizing:border-box}
