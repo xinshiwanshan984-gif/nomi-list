@@ -820,13 +820,12 @@ function bindFilter(filter, shops, idPrefix, rerender) {
     menu.className = "filter-menu"; menu.dataset.key = key;
     menu.setAttribute("role", "menu");
     const draw = () => {
-      menu.innerHTML = `<div class="filter-menu-list">` +
-        (selected.length ? `<button type="button" class="filter-menu-item clear" data-act="clear">${icon("close")}<span>選択をクリア</span></button>` : "") +
-        values.map(v => `
+      menu.innerHTML = `<div class="filter-menu-list">` + values.map(v => `
         <button type="button" class="filter-menu-item ${selected.includes(v) ? "checked" : ""}" data-val="${esc(v)}" role="menuitemcheckbox" aria-checked="${selected.includes(v)}">
           ${icon(selected.includes(v) ? "checkBox" : "checkBoxBlank")}<span>${esc(v)}</span>
         </button>`).join("") + `</div>
         <div class="filter-menu-foot">
+          ${selected.length ? `<button type="button" class="btn text clear-text" data-act="clear">クリア</button>` : ""}
           <div class="spacer"></div>
           <button type="button" class="btn text" data-act="cancel">キャンセル</button>
           <button type="button" class="btn text" data-act="ok">OK</button>

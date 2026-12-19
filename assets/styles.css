@@ -360,3 +360,28 @@ main{padding-top:12px}
 .filter-menu-foot{padding:6px 8px}
 .filter-menu-foot .btn{min-height:36px;padding:4px 14px;font-size:14px}
 .filter-menu-foot .btn[data-act="ok"]{font-weight:700}
+
+/* --- 2026-12-20 第5回改修 --- */
+.back-link{flex:none;width:44px;height:44px;aspect-ratio:1}
+.field-row{grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.field-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.field{min-width:0}
+.field input,.field select,.field textarea{min-width:0;max-width:100%}
+.wizard-body{overflow-x:hidden}
+.filter-menu{max-height:min(70dvh,520px)}
+.filter-menu-list{flex:1;min-height:0}
+.filter-menu-foot{flex:none}
+.filter-menu-foot .clear-text{color:var(--md-error)}
+/* アニメーション（ease-in-out） */
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes menu-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wizard-scrim{animation:fade-in .25s ease-in-out}
+.wizard-dialog{animation:sheet-up .32s ease-in-out}
+.sheet{animation:sheet-up .32s ease-in-out}
+.dialog-scrim{animation:fade-in .2s ease-in-out}
+.filter-menu{animation:menu-in .18s ease-in-out;transform-origin:top left}
+main{animation:page-in .22s ease-in-out}
+.chip,.btn,.fab,.shop-row,.bottom-nav a .nav-icon{transition:background .18s ease-in-out,color .18s ease-in-out,border-color .18s ease-in-out,filter .18s ease-in-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
