@@ -825,7 +825,7 @@ function bindFilter(filter, shops, idPrefix, rerender) {
           ${icon(selected.includes(v) ? "checkBox" : "checkBoxBlank")}<span>${esc(v)}</span>
         </button>`).join("") + `</div>
         <div class="filter-menu-foot">
-          ${selected.length ? `<button type="button" class="btn text clear-text" data-act="clear">クリア</button>` : ""}
+          <button type="button" class="btn text clear-text" data-act="clear" ${selected.length ? "" : "disabled"}>クリア</button>
           <div class="spacer"></div>
           <button type="button" class="btn text" data-act="cancel">キャンセル</button>
           <button type="button" class="btn text" data-act="ok">OK</button>
@@ -834,7 +834,10 @@ function bindFilter(filter, shops, idPrefix, rerender) {
     draw();
     document.body.appendChild(menu);
     const r = btn.getBoundingClientRect();
-    menu.style.top = (r.bottom + window.scrollY + 6) + "px";
+    const mh = menu.offsetHeight;
+    const below = window.innerHeight - r.bottom;
+    const top = below >= mh + 12 ? r.bottom + 6 : Math.max(8, r.top - mh - 6);
+    menu.style.top = (top + window.scrollY) + "px";
     menu.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - menu.offsetWidth - 8)) + "px";
     document.addEventListener("click", filterMenuOutside, true);
     menu.addEventListener("click", e => {
