@@ -827,7 +827,6 @@ async function viewShopDetail(id) {
     </div>
     ${shop.address ? `<p class="muted">${esc(shop.address)}</p>` : ""}
     ${shop.recommendation_short ? `<h3 class="title">一言おすすめ</h3><p>${esc(shop.recommendation_short)}</p>` : ""}
-    ${shop.recommendation_detail ? `<h3 class="title">おすすめポイント</h3><p>${esc(shop.recommendation_detail).replace(/\n/g, "<br>")}</p>` : ""}
     ${shop.tags && shop.tags.length ? `<h3 class="title">タグ</h3>${tagsHtml(shop.tags)}` : ""}
     ${sourceLinksHtml(shop.sources)}
     <div class="action-bar">
@@ -880,8 +879,6 @@ function shopFormHtml(shop) {
       </div>
       <div class="field"><label for="f-rec-short">一言おすすめ理由</label>
         <input type="text" id="f-rec-short" value="${esc(shop.recommendation_short || "")}" placeholder="例：串が大きくて満足感あり" maxlength="80"></div>
-      <div class="field"><label for="f-rec-detail">詳細なおすすめ理由</label>
-        <textarea id="f-rec-detail" placeholder="雰囲気、人数感、予約のコツなど">${esc(shop.recommendation_detail || "")}</textarea></div>
       <div class="field"><label for="f-tags">タグ（カンマ区切り）</label>
         <input type="text" id="f-tags" value="${esc((shop.tags || []).join(", "))}" placeholder="例：個室あり, 日本酒, 駅近"></div>
       <h3 class="title">外部リンク</h3>
@@ -905,12 +902,13 @@ async function autofillFromUrl(url) {
   // 2) メタ情報取得サービス経由（CORS回避）。店名・画像・説明を取得する
   let info = {};
   try {
-    const res = await fetch("https://api.microlink.io?url=" + encodeURIComponent(url));
+    const res = await fetch("https://api.microlink.io?screenshot=true&url=" + encodeURIComponent(url));
     const json = await res.json();
     const d = (json && json.data) || {};
     info = {
       shop_name: cleanShopTitle(d.title || ""),
-      image_url: (d.image && d.image.url) || "",
+      // 店舗画像がなければページのスクリーンショットをサムネイルにする
+      image_url: (d.image && d.image.url) || (d.screenshot && d.screenshot.url) || "",
       description: d.description || ""
     };
   } catch (e) { /* 次の手段へ */ }
@@ -976,7 +974,18 @@ function guessBudget(text) {
 }
 
 async function viewShopForm(id) {
-  const shop = id ? await DB.getShop(id) : null;
+  let shop = id ? await DB.getShop(id) : null;
+  // ?import=<base64url JSON> で外部（Muse等）から入力済みフォームを開ける
+  if (!id && !shop) {
+    const imp = new URLSearchParams(location.search).get("import");
+    if (imp) {
+      try {
+        const json = decodeURIComponent(escape(atob(imp.replace(/-/g, "+").replace(/_/g, "/"))));
+        shop = JSON.parse(json);
+        history.replaceState(null, "", location.pathname + location.hash);
+      } catch (e) { /* 無視 */ }
+    }
+  }
   if (id && !shop) { shell("shops", emptyState("info", "店舗が見つかりません", "")); return; }
   shell("shops", `
     <a class="back-link" href="${id ? "#/shops/" + esc(id) : "#/shops"}">${icon("arrowBack")} 戻る</a>
@@ -1023,7 +1032,7 @@ async function viewShopForm(id) {
       area: $("#f-area").value.trim(),
       address: $("#f-address").value.trim(),
       recommendation_short: $("#f-rec-short").value.trim(),
-      recommendation_detail: $("#f-rec-detail").value.trim(),
+      recommendation_detail: (shop && shop.recommendation_detail) || "",
       tags: parseTags($("#f-tags").value),
       sources
     };
@@ -1337,7 +1346,6 @@ async function viewPublic(shareToken) {
         isWinner: maxVotes > 0 && c.vote_count === maxVotes,
         isDecided: ev.decided_event_shop_id === c.id,
         footer: `
-          ${c.recommendation_detail ? `<p class="small muted">${esc(c.recommendation_detail)}</p>` : ""}
           ${sourceLinksHtml(c.sources)}
           ${canVote ? `<button class="btn ${ev.my_vote_event_shop_id === c.id ? "selected" : "filled"} block mt" data-vote="${esc(c.id)}">
             ${icon(ev.my_vote_event_shop_id === c.id ? "checkCircle" : "howToVote")}
