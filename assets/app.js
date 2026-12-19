@@ -413,7 +413,21 @@ const SupabaseDB = (() => {
     async init() {
       await loadSdk();
       sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
-      const { data } = await sb.auth.getSession();
+      // OAuthリダイレクト直後はセッション確立が非同期のため、明示的に交換・待機する
+      const params = new URLSearchParams(location.search);
+      if (params.get("code")) {
+        await sb.auth.exchangeCodeForSession(params.get("code")).catch(() => {});
+        history.replaceState(null, "", location.pathname + location.hash);
+      }
+      let { data } = await sb.auth.getSession();
+      if (!data.session && /access_token=|code=/.test(location.hash + location.search)) {
+        data = await new Promise((resolve) => {
+          const timer = setTimeout(async () => resolve((await sb.auth.getSession()).data), 4000);
+          const { data: sub } = sb.auth.onAuthStateChange(async (_e, session) => {
+            if (session) { clearTimeout(timer); sub.subscription.unsubscribe(); resolve({ session }); }
+          });
+        });
+      }
       const u = data.session ? data.session.user : null;
       return { user: u ? {
         id: u.id,
