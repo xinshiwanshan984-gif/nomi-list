@@ -351,3 +351,12 @@ main{padding-top:12px}
   border-top:1px solid var(--md-outline-variant);background:var(--md-surface-container)}
 .filter-menu-foot .btn{min-height:40px;padding:6px 18px}
 .share-url .icon-btn{width:44px;height:44px;flex:none}
+
+/* --- 2026-12-20 第4回改修 --- */
+.page-head{position:sticky;top:0;z-index:20;background:var(--md-surface);
+  padding-top:calc(env(safe-area-inset-top) + 4px);margin-top:-4px}
+.btn.danger-outline{background:var(--md-error-container);color:var(--md-on-error-container);border-color:transparent}
+.filter-menu-item.clear{border-top:none;border-bottom:1px solid var(--md-outline-variant)}
+.filter-menu-foot{padding:6px 8px}
+.filter-menu-foot .btn{min-height:36px;padding:4px 14px;font-size:14px}
+.filter-menu-foot .btn[data-act="ok"]{font-weight:700}
