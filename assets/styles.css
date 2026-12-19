@@ -287,3 +287,54 @@ main{padding-top:12px}
 .sheet-chips{margin:16px 0 8px}
 .sheet-actions{display:flex;align-items:center;gap:8px;margin-top:16px}
 .sheet-actions .btn{min-height:44px;padding:8px 20px}
+
+/* --- 2026-12-20 第2回改修 --- */
+.fab{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px)}
+.back-link{width:44px;height:44px;border-radius:50%;justify-content:center;color:var(--md-on-surface)}
+.back-link:hover{background:var(--md-surface-container-high)}
+.back-link .icon{width:28px;height:28px}
+/* チェックボックス式フィルタメニュー */
+.filter-menu{
+  position:absolute;z-index:50;min-width:200px;max-width:min(320px,calc(100vw - 16px));
+  max-height:60vh;overflow-y:auto;background:var(--md-surface-container);
+  border-radius:var(--radius-s);box-shadow:var(--md-shadow-2);padding:8px 0;
+}
+.filter-menu-item{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;
+  border:none;background:transparent;color:var(--md-on-surface);font-size:15px;text-align:left;
+}
+.filter-menu-item:hover{background:var(--md-surface-container-high)}
+.filter-menu-item .icon{color:var(--md-on-surface-variant)}
+.filter-menu-item.checked .icon{color:var(--md-primary)}
+.filter-menu-item.clear{color:var(--md-error);border-top:1px solid var(--md-outline-variant)}
+/* コンパクト店舗行（2行） */
+.shop-rows{display:grid;gap:8px}
+.shop-row{
+  display:flex;align-items:center;gap:12px;padding:8px 12px;cursor:pointer;
+  background:var(--md-surface-container-low);border-radius:var(--radius-m);
+  border:1px solid transparent;
+}
+.shop-row.selected{border-color:var(--md-primary);background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.shop-row-thumb{width:48px;height:48px;border-radius:var(--radius-s);overflow:hidden;flex:none;background:var(--md-surface-container-highest)}
+.shop-row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.shop-row-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.shop-row-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-row-meta{font-size:12px;color:var(--md-on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-row.selected .shop-row-meta{color:inherit;opacity:.8}
+.shop-row-check{color:var(--md-on-surface-variant)}
+.shop-row.selected .shop-row-check{color:var(--md-primary)}
+/* ウィザードダイアログ：内部スクロール＋フッター固定 */
+.wizard-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);
+  display:flex;align-items:flex-end;justify-content:center}
+.wizard-dialog{background:var(--md-surface);width:100%;max-width:640px;height:min(92dvh,100%);
+  border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:8px 20px 0}
+@media(min-width:640px){.wizard-scrim{align-items:center;padding:24px}
+  .wizard-dialog{border-radius:28px;height:min(88dvh,820px)}}
+.wizard-head{display:flex;align-items:center;gap:4px;padding-top:8px}
+.wizard-head h2{margin:0;font-size:20px}
+.wizard-dialog .stepper{margin:12px 0 8px}
+.wizard-body{flex:1;overflow-y:auto;padding:8px 0 16px;-webkit-overflow-scrolling:touch}
+.wizard-body .app-search-wrap{position:static;padding-top:0}
+.wizard-foot{display:flex;gap:12px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--md-outline-variant);background:var(--md-surface)}
+.wizard-foot .btn{flex:1}
