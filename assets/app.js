@@ -61,6 +61,13 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+// http/https 以外（javascript: 等）を弾く。href/src に入れるURLは必ず通す
+function safeUrl(u) {
+  try {
+    const url = new URL(String(u || "").trim());
+    return (url.protocol === "http:" || url.protocol === "https:") ? url.href : "";
+  } catch (e) { return ""; }
+}
 function uid() {
   return (crypto.randomUUID ? crypto.randomUUID() :
     "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
@@ -132,7 +139,8 @@ function hueFrom(str) {
   return h;
 }
 function thumbHtml(shop) {
-  if (shop.image_url) return `<img src="${esc(shop.image_url)}" alt="" loading="lazy" onerror="this.outerHTML=window.__thumbFallback(this.dataset.name)" data-name="${esc(shop.shop_name)}">`;
+  const img = safeUrl(shop.image_url);
+  if (img) return `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.outerHTML=window.__thumbFallback(this.dataset.name)" data-name="${esc(shop.shop_name)}">`;
   return thumbFallback(shop.shop_name);
 }
 function thumbFallback(name) {
@@ -600,7 +608,7 @@ function toggleTheme() {
 function avatarButton() {
   if (!state.user) return "";
   return `<button class="avatar-btn" id="btn-account" aria-label="アカウント">
-    <span class="avatar">${state.user.avatar ? `<img src="${esc(state.user.avatar)}" alt="">` : esc((state.user.name || "?").slice(0, 1))}</span>
+    <span class="avatar">${safeUrl(state.user.avatar) ? `<img src="${esc(safeUrl(state.user.avatar))}" alt="">` : esc((state.user.name || "?").slice(0, 1))}</span>
   </button>`;
 }
 function bindAccount() {
@@ -947,10 +955,10 @@ async function viewHome() {
   `, { fab: `<a class="fab" href="#/shops/new">${icon("add")} 店舗</a>` });
   bindFilter(state.shopFilter, state.shops, "shop", viewShops);
 }function sourceLinksHtml(sources) {
-  const list = (sources || []).filter(s => s.source_url);
+  const list = (sources || []).filter(s => safeUrl(s.source_url));
   if (!list.length) return "";
   return `<h3 class="title">外部リンク</h3><div class="link-list">
-    ${list.map(s => `<a class="link-item" href="${esc(s.source_url)}" target="_blank" rel="noopener noreferrer">
+    ${list.map(s => `<a class="link-item" href="${esc(safeUrl(s.source_url))}" target="_blank" rel="noopener noreferrer">
       ${icon(s.is_reservation_url || s.source_type === "reservation" ? "event" : "link")}
       <span>${esc(sourceLabel(s.source_type))}${s.is_reservation_url ? "（予約）" : ""}</span>
       <span class="spacer"></span>${icon("openInNew", "sm")}</a>`).join("")}
@@ -1165,6 +1173,10 @@ async function viewShopForm(id) {
       source_url: $("#f-src-" + t.key).value.trim(),
       is_reservation_url: t.key === "reservation"
     })).filter(s => s.source_url);
+    if (sources.some(s => !safeUrl(s.source_url)) ||
+        ($("#f-image").value.trim() && !safeUrl($("#f-image").value))) {
+      snack("URLは http:// または https:// で始まるものだけ保存できます"); return;
+    }
     const data = {
       id: id || undefined,
       shop_name: $("#f-name").value.trim(),
@@ -1264,7 +1276,7 @@ async function viewResult(id) {
   const sorted = ev.candidates.slice().sort((a, b) => b.vote_count - a.vote_count);
   const maxVotes = Math.max(0, ...ev.candidates.map(c => c.vote_count));
   const decided = ev.candidates.find(c => c.id === ev.decided_event_shop_id);
-  const reservation = decided ? (decided.sources || []).find(s => s.is_reservation_url || s.source_type === "reservation") : null;
+  const reservation = decided ? (decided.sources || []).find(s => (s.is_reservation_url || s.source_type === "reservation") && safeUrl(s.source_url)) : null;
   shell("home", `
     ${pageHead("#/events/" + esc(ev.id), "投票結果", statusChip(ev))}
     <p class="lead">${esc(ev.event_name)} ／ 投票者 ${ev.participants_count}人・${ev.vote_count}票</p>
@@ -1275,7 +1287,7 @@ async function viewResult(id) {
       <div class="action-bar">
         ${ev.status !== "finished" ? `<button class="btn outlined" id="btn-finish">終了する</button>` : ""}
         ${ev.status === "decided" ? `<button class="btn tonal" id="btn-reserved">${icon("check")} 予約済み</button>` : ""}
-        ${reservation ? `<a class="btn filled" href="${esc(reservation.source_url)}" target="_blank" rel="noopener noreferrer">${icon("event")} 予約ページへ</a>` : ""}
+        ${reservation ? `<a class="btn filled" href="${esc(safeUrl(reservation.source_url))}" target="_blank" rel="noopener noreferrer">${icon("event")} 予約ページへ</a>` : ""}
       </div>
     </div></div>
     ${shareBlock(ev, { decided: true })}` : ""}
@@ -1540,11 +1552,11 @@ async function viewImportMany(encoded) {
     for (const s of fresh) {
       try {
         await DB.saveShop({
-          shop_name: s.shop_name, image_url: s.image_url || "", budget: s.budget || "",
+          shop_name: s.shop_name, image_url: safeUrl(s.image_url), budget: s.budget || "",
           genre: s.genre || "", area: s.area || "", address: s.address || "",
           recommendation_short: s.recommendation_short || "", tags: s.tags || [],
           sources: (s.sources || []).map(x => ({
-            source_type: x.source_type, source_url: x.source_url || x.url || "",
+            source_type: x.source_type, source_url: safeUrl(x.source_url || x.url),
             is_reservation_url: x.source_type === "reservation"
           })).filter(x => x.source_url)
         });
